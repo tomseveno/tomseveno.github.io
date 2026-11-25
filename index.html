@@ -394,6 +394,8 @@
     .i-fleche { animation: descend 2s ease-in-out infinite; }
     @keyframes descend { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(1.8px); } }
     .i-avion { animation: plane 3.2s ease-in-out infinite; }
+    .i-lecture { transform-box: fill-box; transform-origin: center; animation: lecture 2.4s ease-in-out infinite; }
+    @keyframes lecture { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
     @keyframes plane { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(1.3px, -1.5px); } }
     .titre-section {
       font-family: var(--titre); font-weight: 700; font-stretch: 82%;
@@ -615,34 +617,55 @@
     }
     .etiquettes li:hover { border-color: var(--acc); color: var(--acc); }
 
-    /* =============================== CV =============================== */
-    /* Visionneuse du CV (méthode 1 du ReadMe : balise <object>, avec l'image cv.png en solution de secours) */
-    .cv-visionneuse {
-      width: 100%; max-width: 980px; height: min(86vh, 1080px); overflow: auto; margin-bottom: 28px;
-      border: 1px solid var(--ligne); border-radius: 10px; background: #fff;
-      box-shadow: 0 1px 2px rgba(20, 32, 58, .06), 0 18px 50px -24px rgba(20, 32, 58, .35);
+    /* ======================= CV ET MES PROJETS ======================= */
+    /* Cartes : une image d'aperçu cliquable, puis un court texte et un bouton (consignes du travail final, étapes 2 et 3) */
+    .projets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(36px, 4vw, 60px); }
+    .projet { display: flex; flex-direction: column; }
+    .apercu {
+      position: relative; display: block; overflow: hidden; border-radius: 16px; aspect-ratio: 16 / 9;
+      background: rgba(127, 140, 160, .07); background: color-mix(in srgb, var(--txt) 4.5%, transparent);
+      box-shadow: inset 0 0 0 1px var(--ligne), 0 24px 50px -34px rgba(3, 7, 16, .45);
     }
-    .cv-cadre { display: block; width: 100%; height: 100%; border: 0; }
-    /* En attendant le CV : petite carte sobre avec un point qui pulse doucement */
-    .cv-attente {
-      display: flex; align-items: center; gap: 20px; max-width: 640px; margin: 0;
-      padding: 20px 26px 20px 24px; border-radius: 16px;
-      background: rgba(127, 140, 160, .06); background: color-mix(in srgb, var(--txt) 3.5%, transparent);
-      box-shadow: inset 0 0 0 1px var(--ligne);
+    .apercu img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s var(--sortie); }
+    .apercu:hover img, .apercu:focus-visible img { transform: scale(1.04); }
+    .apercu-attente {   /* affiché tant que l'image d'aperçu n'est pas en ligne */
+      position: absolute; inset: 0; display: none; place-items: center; align-content: center; gap: 12px; padding: 20px; text-align: center;
+      font-family: var(--titre); font-weight: 600; font-size: .92rem; color: var(--txt2);
+      background-image: repeating-linear-gradient(135deg, transparent 0 13px, rgba(127, 140, 160, .08) 13px 14px);
     }
-    .cv-attente p { margin: 0; display: grid; gap: 3px; line-height: 1.55; }
-    .cv-attente strong { font-family: var(--titre); font-weight: 700; font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; color: var(--acc); }
-    .cv-statut { position: relative; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--acc); }
-    .cv-statut::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--acc); animation: cv-pouls 2.4s ease-out infinite; }
-    @keyframes cv-pouls { from { transform: scale(1); opacity: .5; } to { transform: scale(3.4); opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) { .cv-statut::after { animation: none; } }
-    .cv-secours { margin: 0; padding: 14px 18px; font-size: .95rem; line-height: 1.55; color: #14203A; background: #F5F6F2; border-bottom: 1px solid #D3D7CF; }
-    .cv-secours a { color: #A8235A; }
-    .cv-apercu { display: block; width: 100%; height: auto; }
-    .cv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin: 0; }
-    .cv-ouvrir { font-family: var(--titre); font-weight: 600; font-size: .95rem; color: var(--txt); text-decoration: none; border-bottom: 1px solid var(--acc); padding-bottom: 2px; transition: color .4s; }
-    .cv-ouvrir:hover { color: var(--acc); }
-    @media (max-width: 860px) { .cv-visionneuse { height: 74vh; border-radius: 8px; } }
+    .apercu-attente svg { width: 34px; height: 34px; fill: none; stroke: var(--acc); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .fiche-texte { display: flex; flex-direction: column; flex: 1; padding-top: 22px; }
+    .fiche-type { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-family: var(--titre); font-weight: 600; font-size: .88rem; color: var(--acc); }
+    .fiche-texte h3 { font-family: var(--titre); font-weight: 700; font-size: clamp(1.3rem, 2vw, 1.6rem); line-height: 1.2; margin: 10px 0 12px; }
+    .fiche-texte p { color: var(--txt2); max-width: 52ch; margin: 0 0 24px; }
+    .fiche-texte .fiche-actions { margin: auto 0 0; }
+    .fiche-actions .bouton { gap: 10px; }
+    .badge {
+      display: none; align-items: center; gap: 8px; padding: 3px 11px 3px 9px; border-radius: 999px;
+      font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; box-shadow: inset 0 0 0 1px var(--acc);
+    }
+    .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--acc); animation: badge-pouls 2.4s ease-out infinite; }
+    @keyframes badge-pouls { 0% { box-shadow: 0 0 0 0 rgba(236, 110, 159, .55); } 70%, 100% { box-shadow: 0 0 0 7px rgba(236, 110, 159, 0); } }
+    .si-a-venir { display: none; }
+    h3 .si-pret, .a-venir h3 .si-a-venir { display: inline; }
+    /* État « à venir » (ajouté par le script) : pas d'image, pas de bouton, un badge à la place */
+    .a-venir .apercu img, .a-venir .fiche-actions, .a-venir .si-pret { display: none; }
+    .a-venir .apercu-attente { display: grid; }
+    .a-venir .badge { display: inline-flex; }
+    .a-venir p.si-a-venir { display: block; }
+    .a-venir .apercu { cursor: default; }
+    /* Carte du CV : aperçu en format page, texte à côté */
+    .cv-fiche { display: grid; grid-template-columns: minmax(0, 290px) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; max-width: 920px; }
+    .cv-fiche .apercu { aspect-ratio: 1240 / 1754; border-radius: 10px; background: #fff; }
+    .cv-fiche .apercu img { object-position: top; }
+    .cv-fiche .fiche-texte { padding-top: 0; }
+    .a-venir .apercu, .cv-fiche.a-venir .apercu { background: rgba(127, 140, 160, .07); background: color-mix(in srgb, var(--txt) 4.5%, transparent); }
+    @media (max-width: 860px) {
+      .projets { grid-template-columns: 1fr; }
+      .cv-fiche { grid-template-columns: 1fr; }
+      .cv-fiche .apercu { max-width: 240px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .badge::before { animation: none; } }
     .bouton {
       display: inline-flex; font-family: var(--titre); font-weight: 600; font-size: .95rem;
       padding: 14px 26px; border: 1.5px solid currentColor; color: var(--txt); text-decoration: none;
@@ -897,14 +920,16 @@
     }
 
     @media (min-width: 861px) and (max-height: 760px) {
+      .rail ul a, .rail li.rail-indicateur { width: 48px; height: 48px; }
+      .rail ul { gap: 4px; }
       .hero { --zone-bas: 168px; padding-top: 40px; }
       .hero-rotation { display: none; }
       .hero-detail { margin-bottom: 0; }
     }
     @media (min-width: 861px) and (max-height: 640px) {
       .hero { --horizon: 96px; --zone-bas: 150px; }
-      .rail ul a, .rail li.rail-indicateur { width: 46px; height: 46px; }
-      .rail ul { gap: 4px; }
+      .rail ul a, .rail li.rail-indicateur { width: 42px; height: 42px; }
+      .rail ul { gap: 3px; }
     }
     @media (max-width: 860px) and (max-height: 700px) {
       .hero { --horizon: 132px; --zone-bas: 186px; padding-top: 36px; }
@@ -915,7 +940,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .g-pouls, .hs-etoile, .escale.active .spec-lien, .parcours-etoiles .sc, .contact-etoiles .sc, .i-molette, .i-onde, .i-clic, .i-ecrit, .i-point, .i-fleche, .i-avion, .canal-ico::before, .canal-ico::after { animation: none; }
+      .g-pouls, .hs-etoile, .escale.active .spec-lien, .parcours-etoiles .sc, .contact-etoiles .sc, .i-molette, .i-onde, .i-clic, .i-ecrit, .i-point, .i-fleche, .i-avion, .i-lecture, .canal-ico::before, .canal-ico::after { animation: none; }
       .escale > div > * { opacity: 1; transform: none; }
     }
   </style>
@@ -931,9 +956,10 @@
         <li><a href="#parcours" data-section="parcours" aria-label="Parcours"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M12 4 a8 8 0 1 1 0 16 a8 8 0 1 1 0 -16" /><path pathLength="1" d="M12 4 a3.6 8 0 1 1 0 16 a3.6 8 0 1 1 0 -16" /><path pathLength="1" d="M4 12 H20" /></svg><span class="rail-label" aria-hidden="true">Parcours</span></a></li>
         <li><a href="#apropos" data-section="apropos" aria-label="À propos"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M12 4.5 a3.5 3.5 0 1 1 0 7 a3.5 3.5 0 1 1 0 -7" /><path pathLength="1" d="M5 20 C5 16 8.2 14 12 14 C15.8 14 19 16 19 20" /></svg><span class="rail-label" aria-hidden="true">À propos</span></a></li>
         <li><a href="#experiences" data-section="experiences" aria-label="Expériences"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 7.5 H19 a2 2 0 0 1 2 2 V18 a2 2 0 0 1 -2 2 H5 a2 2 0 0 1 -2 -2 V9.5 a2 2 0 0 1 2 -2 Z" /><path pathLength="1" d="M9 7.5 V5.5 a1 1 0 0 1 1 -1 H14 a1 1 0 0 1 1 1 V7.5" /><path pathLength="1" d="M3 13 H21" /></svg><span class="rail-label" aria-hidden="true">Expériences</span></a></li>
-        <li><a href="#travaux" data-section="travaux" aria-label="Travaux"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M6 3.5 H14 L18.5 8 V20.5 H6 Z" /><path pathLength="1" d="M14 3.5 V8 H18.5" /><path pathLength="1" d="M9 12.5 H15.5" /><path pathLength="1" d="M9 16 H15.5" /></svg><span class="rail-label" aria-hidden="true">Travaux</span></a></li>
         <li><a href="#competences" data-section="competences" aria-label="Langues et compétences"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 5 H15 V13 H9 L6 15.5 V13 H4 Z" /><path pathLength="1" d="M17.5 9 H20 V17 H18.5 V19.5 L15.5 17 H11 V15.5" /></svg><span class="rail-label" aria-hidden="true">Langues et compétences</span></a></li>
         <li><a href="#cv" data-section="cv" aria-label="CV"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M6 3.5 H14 L18.5 8 V20.5 H6 Z" /><path pathLength="1" d="M12 10.5 V17" /><path pathLength="1" d="M9.2 14.4 L12 17.2 L14.8 14.4" /></svg><span class="rail-label" aria-hidden="true">CV</span></a></li>
+        <li><a href="#travaux" data-section="travaux" aria-label="Travaux"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M6 3.5 H14 L18.5 8 V20.5 H6 Z" /><path pathLength="1" d="M14 3.5 V8 H18.5" /><path pathLength="1" d="M9 12.5 H15.5" /><path pathLength="1" d="M9 16 H15.5" /></svg><span class="rail-label" aria-hidden="true">Travaux</span></a></li>
+        <li><a href="#projets" data-section="projets" aria-label="Mes projets"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M3.5 17.5 V6.5 a1.5 1.5 0 0 1 1.5 -1.5 H9.6 L11.6 7.5 H19 a1.5 1.5 0 0 1 1.5 1.5 V17.5 a1.5 1.5 0 0 1 -1.5 1.5 H5 a1.5 1.5 0 0 1 -1.5 -1.5 Z" /><path pathLength="1" d="M3.5 10.5 H20.5" /></svg><span class="rail-label" aria-hidden="true">Mes projets</span></a></li>
         <li><a href="#contact" data-section="contact" aria-label="Contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 5.5 H19 a2 2 0 0 1 2 2 V16.5 a2 2 0 0 1 -2 2 H5 a2 2 0 0 1 -2 -2 V7.5 a2 2 0 0 1 2 -2 Z" /><path pathLength="1" d="M3.6 7 L12 13 L20.4 7" /></svg><span class="rail-label" aria-hidden="true">Contact</span></a></li>
     </ul>
   </nav>
@@ -1128,58 +1154,10 @@
       </div>
     </section>
 
-    <!-- =============================== TRAVAUX =============================== -->
-    <section class="section" id="travaux" data-theme="papier">
-      <div class="entete-section">
-        <span class="entete-ligne" aria-hidden="true"><span class="chapo-num"><span>03</span></span><span class="chapo-trait"></span><span class="chapo-etoile">✦</span></span>
-        <h2 class="titre-section" data-split>Travaux récents</h2>
-        <div class="chapo"><span class="chapo-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5 H14 L18.5 8 V20.5 H6 Z" /><path d="M14 3.5 V8 H18.5" /><path class="i-ecrit" pathLength="1" d="M9 12.5 H15.5" /><path class="i-ecrit i2" pathLength="1" d="M9 16 H15.5" /></svg></span><p class="chapo-texte">Une sélection de travaux réalisés à l'Institut catholique d'études supérieures (ICES) et à l'Université Laval.</p><span class="chapo-reflet" aria-hidden="true"></span></div>
-      </div>
-
-      <ul class="travaux" data-cascade>
-        <li class="travail">
-          <span class="travail-type">Note politique</span>
-          <div>
-            <h3>Prévenir la radicalisation et l'extrémisme violent en Afrique francophone</h3>
-            <p>Note de décision adressée à l'Organisation internationale de la Francophonie, proposant un dispositif d'échange de pratiques et de formation entre États membres.</p>
-          </div>
-        </li>
-        <li class="travail">
-          <span class="travail-type">Bibliographie commentée</span>
-          <div>
-            <h3>L'émergence de l'IA dans les groupes terroristes et les tueries de masse</h3>
-            <p>Dynamiques politiques et encadrement juridique à l'international.</p>
-          </div>
-        </li>
-        <li class="travail">
-          <span class="travail-type">Exposé</span>
-          <div>
-            <h3>Droit international, efficacité militaire et soutien public aux frappes de drones</h3>
-            <p>Présentation critique de l'article de Kreps et Wallace (<cite>Journal of Peace Research</cite>, 2016).</p>
-          </div>
-        </li>
-        <li class="travail">
-          <span class="travail-type">Projet d'équipe</span>
-          <div>
-            <h3>Le réarmement canadien et la Stratégie industrielle de défense</h3>
-            <p>Analyse interdisciplinaire liant les différentes disciplines des études internationales.</p>
-          </div>
-        </li>
-        <li class="travail">
-          <span class="travail-type">Projet de recherche</span>
-          <div>
-            <h3>L'intelligence artificielle au service du terrorisme</h3>
-            <p>Projet de recherche mené en licence à l'Institut catholique d'études supérieures (ICES), en 2025.</p>
-          </div>
-        </li>
-      </ul>
-      <p class="travaux-note" data-reveal><span aria-hidden="true">✦</span>Travaux universitaires, non publiés.</p>
-    </section>
-
     <!-- ======================== LANGUES ET COMPÉTENCES ======================== -->
     <section class="section" id="competences" data-theme="papier">
       <div class="entete-section">
-        <span class="entete-ligne" aria-hidden="true"><span class="chapo-num"><span>04</span></span><span class="chapo-trait"></span><span class="chapo-etoile">✦</span></span>
+        <span class="entete-ligne" aria-hidden="true"><span class="chapo-num"><span>03</span></span><span class="chapo-trait"></span><span class="chapo-etoile">✦</span></span>
         <h2 class="titre-section" data-split>Langues et compétences</h2>
         <div class="chapo"><span class="chapo-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5 H20 V15.5 H11 L7 19 V15.5 H4 Z" /><circle class="i-point" cx="8.8" cy="10.5" r="1.05" /><circle class="i-point" cx="12" cy="10.5" r="1.05" /><circle class="i-point" cx="15.2" cy="10.5" r="1.05" /></svg></span><p class="chapo-texte">Niveaux de langue selon le Cadre européen commun de référence.</p><span class="chapo-reflet" aria-hidden="true"></span></div>
       </div>
@@ -1235,39 +1213,130 @@
     </section>
 
     <!-- ================================== CV ================================== -->
-    <section class="section" id="cv" data-theme="papier" data-cv="non">
+    <section class="section" id="cv" data-theme="papier">
+      <div class="entete-section">
+        <span class="entete-ligne" aria-hidden="true"><span class="chapo-num"><span>04</span></span><span class="chapo-trait"></span><span class="chapo-etoile">✦</span></span>
+        <h2 class="titre-section" data-split>Curriculum vitæ</h2>
+        <div class="chapo"><span class="chapo-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="i-fleche"><path d="M12 4 V14" /><path d="M8 10.5 L12 14.5 L16 10.5" /></g><path d="M5 19.5 H19" /></svg></span><p class="chapo-texte">Mon parcours sur une page, rédigé en LaTeX.</p><span class="chapo-reflet" aria-hidden="true"></span></div>
+      </div>
+      <!-- Étape 2 du travail final : aperçu du CV (cv/cv.png) et lien vers le PDF (cv/cv.pdf).
+           Tant que cv/cv.png n'est pas en ligne, la carte affiche « En cours de rédaction » à la place. -->
+      <div class="features" data-reveal>
+        <article class="cv-fiche fiche">
+          <a href="cv/cv.pdf" class="image apercu" target="_blank" rel="noopener">
+            <img src="cv/cv.png" alt="Aperçu du CV" width="1240" height="1754" />
+            <span class="apercu-attente" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5 H14 L18.5 8 V20.5 H6 Z" /><path d="M14 3.5 V8 H18.5" /><path d="M9 12.5 H15.5" /><path d="M9 16 H13.5" /></svg>En cours de rédaction</span>
+          </a>
+          <div class="inner fiche-texte">
+            <span class="fiche-type">Curriculum vitæ · PDF<span class="badge">En cours de rédaction</span></span>
+            <h3><span class="si-pret">Consultez mon CV</span><span class="si-a-venir">Mon CV</span></h3>
+            <p class="si-pret">Cliquez sur l'image ou sur le bouton ci-dessous pour ouvrir mon CV en PDF dans un nouvel onglet.</p>
+            <p class="si-a-venir">Rédigé en LaTeX, il sera mis en ligne prochainement.</p>
+            <p class="fiche-actions"><a href="cv/cv.pdf" target="_blank" rel="noopener" class="bouton">Voir le CV en PDF <span aria-hidden="true">↗</span></a></p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =============================== TRAVAUX =============================== -->
+    <section class="section" id="travaux" data-theme="papier">
       <div class="entete-section">
         <span class="entete-ligne" aria-hidden="true"><span class="chapo-num"><span>05</span></span><span class="chapo-trait"></span><span class="chapo-etoile">✦</span></span>
-        <h2 class="titre-section" data-split>Curriculum vitæ</h2>
-        <div class="chapo"><span class="chapo-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="i-fleche"><path d="M12 4 V14" /><path d="M8 10.5 L12 14.5 L16 10.5" /></g><path d="M5 19.5 H19" /></svg></span><p class="chapo-texte">Mon CV complet, bientôt à consulter en ligne ou à télécharger.</p><span class="chapo-reflet" aria-hidden="true"></span></div>
+        <h2 class="titre-section" data-split>Travaux récents</h2>
+        <div class="chapo"><span class="chapo-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5 H14 L18.5 8 V20.5 H6 Z" /><path d="M14 3.5 V8 H18.5" /><path class="i-ecrit" pathLength="1" d="M9 12.5 H15.5" /><path class="i-ecrit i2" pathLength="1" d="M9 16 H15.5" /></svg></span><p class="chapo-texte">Une sélection de travaux réalisés à l'Institut catholique d'études supérieures (ICES) et à l'Université Laval.</p><span class="chapo-reflet" aria-hidden="true"></span></div>
       </div>
-      <!-- Le CV, rédigé en LaTeX, sera mis en ligne prochainement.
-           Le code du ReadMe (méthode 1 : balise <object> + image de secours + lien de téléchargement) est déjà prêt
-           dans le <template> ci-dessous. Quand cv/cv.pdf et cv/cv.png seront dans le dossier « cv »,
-           il suffira de remplacer data-cv="non" par data-cv="oui" sur la balise <section> : le CV s'affichera ici. -->
-      <div class="cv-attente" data-reveal>
-        <span class="cv-statut" aria-hidden="true"></span>
-        <p><strong>En cours de rédaction</strong><span>Mon CV, rédigé en LaTeX, sera mis en ligne prochainement.</span></p>
+
+      <ul class="travaux" data-cascade>
+        <li class="travail">
+          <span class="travail-type">Note politique</span>
+          <div>
+            <h3>Prévenir la radicalisation et l'extrémisme violent en Afrique francophone</h3>
+            <p>Note de décision adressée à l'Organisation internationale de la Francophonie, proposant un dispositif d'échange de pratiques et de formation entre États membres.</p>
+          </div>
+        </li>
+        <li class="travail">
+          <span class="travail-type">Bibliographie commentée</span>
+          <div>
+            <h3>L'émergence de l'IA dans les groupes terroristes et les tueries de masse</h3>
+            <p>Dynamiques politiques et encadrement juridique à l'international.</p>
+          </div>
+        </li>
+        <li class="travail">
+          <span class="travail-type">Exposé</span>
+          <div>
+            <h3>Droit international, efficacité militaire et soutien public aux frappes de drones</h3>
+            <p>Présentation critique de l'article de Kreps et Wallace (<cite>Journal of Peace Research</cite>, 2016).</p>
+          </div>
+        </li>
+        <li class="travail">
+          <span class="travail-type">Projet d'équipe</span>
+          <div>
+            <h3>Le réarmement canadien et la Stratégie industrielle de défense</h3>
+            <p>Analyse interdisciplinaire liant les différentes disciplines des études internationales.</p>
+          </div>
+        </li>
+        <li class="travail">
+          <span class="travail-type">Projet de recherche</span>
+          <div>
+            <h3>L'intelligence artificielle au service du terrorisme</h3>
+            <p>Projet de recherche mené en licence à l'Institut catholique d'études supérieures (ICES), en 2025.</p>
+          </div>
+        </li>
+      </ul>
+      <p class="travaux-note" data-reveal><span aria-hidden="true">✦</span>Travaux universitaires, non publiés.</p>
+    </section>
+
+    <!-- ============================== MES PROJETS ============================== -->
+    <!-- Étape 3 du travail final et consignes de la capsule : un onglet dans la navigation et cette section,
+         entre « Mon CV » et « Me contacter ». Projet 1 : la capsule (au plus tard le 2 décembre) ;
+         projet 2 : le projet de session (au plus tard le 11 décembre).
+         Une carte reste « à venir » tant que son image d'aperçu n'est pas en ligne (et, pour la capsule,
+         tant que LIEN-VERS-VOTRE-CAPSULE n'est pas remplacé par le lien de la vidéo). -->
+    <section class="section" id="projets" data-theme="papier">
+      <div class="entete-section">
+        <span class="entete-ligne" aria-hidden="true"><span class="chapo-num"><span>06</span></span><span class="chapo-trait"></span><span class="chapo-etoile">✦</span></span>
+        <h2 class="titre-section" data-split>Mes projets</h2>
+        <div class="chapo"><span class="chapo-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.6" /><path class="i-lecture" d="M10.4 9.3 L15 12 L10.4 14.7 Z" /></svg></span><p class="chapo-texte">Voici une sélection de mes projets. Cliquez sur une image pour découvrir le projet.</p><span class="chapo-reflet" aria-hidden="true"></span></div>
       </div>
-      <template id="cv-modele">
-        <div class="cv-visionneuse" data-lenis-prevent>
-          <object class="cv-cadre" data="cv/cv.pdf" type="application/pdf" width="100%" height="100%">
-            <p class="cv-secours">Il semble que votre navigateur ne puisse pas afficher le PDF intégré. Vous pouvez <a href="cv/cv.pdf">télécharger le PDF</a> ou utiliser l'image d'aperçu ci-dessous.</p>
-            <img class="cv-apercu" src="cv/cv.png" alt="Aperçu du CV" width="1240" height="1754" loading="lazy" />
-          </object>
-        </div>
-        <p class="cv-actions">
-          <a class="bouton aimant" href="cv/cv.pdf" download>Télécharger mon CV</a>
-          <a class="cv-ouvrir" href="cv/cv.pdf" target="_blank" rel="noopener">Ouvrir dans un nouvel onglet</a>
-        </p>
-      </template>
+
+      <div class="features projets" data-cascade>
+
+        <!-- Projet 1 : capsule d'analyse critique (au plus tard le 2 décembre) -->
+        <article class="projet fiche">
+          <a href="LIEN-VERS-VOTRE-CAPSULE" class="image apercu" target="_blank" rel="noopener">
+            <img src="capsule/capsule.png" alt="Aperçu de ma capsule" width="1280" height="720" />
+            <span class="apercu-attente" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.6" /><path d="M10.4 9.3 L15 12 L10.4 14.7 Z" /></svg>Aperçu bientôt disponible</span>
+          </a>
+          <div class="inner fiche-texte">
+            <span class="fiche-type">Capsule vidéo · 5 min<span class="badge">À venir</span></span>
+            <h3>Analyse critique : Perma.cc</h3>
+            <p>Capsule scientifique de 5 minutes réalisée dans le cours POL-6078 : l'histoire de l'outil, une comparaison avec des outils semblables et une démonstration.</p>
+            <p class="fiche-actions"><a href="LIEN-VERS-VOTRE-CAPSULE" target="_blank" rel="noopener" class="bouton">Voir la capsule <span aria-hidden="true">↗</span></a></p>
+          </div>
+        </article>
+
+        <!-- Projet 2 : projet de session (au plus tard le 11 décembre) -->
+        <article class="projet fiche">
+          <a href="projet_session/projet.html" class="image apercu" target="_blank" rel="noopener">
+            <img src="projet_session/projet.png" alt="Aperçu du projet de session" width="1280" height="720" />
+            <span class="apercu-attente" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5 H20" /><path d="M7 16 V11.5" /><path d="M11 16 V7.5" /><path d="M15 16 V9.5" /><path d="M19 16 V5.5" /></svg>Aperçu bientôt disponible</span>
+          </a>
+          <div class="inner fiche-texte">
+            <span class="fiche-type">Projet de session · R Markdown<span class="badge">À venir</span></span>
+            <h3>Projet de session (POL-6078)</h3>
+            <p>Un court projet de recherche mené avec des outils numériques, de la question de recherche jusqu'à la discussion des résultats. Cliquez sur l'image ou sur le bouton pour l'explorer.</p>
+            <p class="fiche-actions"><a href="projet_session/projet.html" target="_blank" rel="noopener" class="bouton">Voir le projet complet <span aria-hidden="true">↗</span></a></p>
+          </div>
+        </article>
+
+      </div>
     </section>
 
     <!-- ================================ CONTACT ================================ -->
     <section class="section contact feuille" id="contact" data-theme="nuit">
       <div class="contact-ciel" aria-hidden="true"><div class="contact-etoiles"></div><div class="contact-lueur"></div></div>
       <div class="entete-section">
-        <span class="entete-ligne" aria-hidden="true"><span class="chapo-num"><span>06</span></span><span class="chapo-trait"></span><span class="chapo-etoile">✦</span></span>
+        <span class="entete-ligne" aria-hidden="true"><span class="chapo-num"><span>07</span></span><span class="chapo-trait"></span><span class="chapo-etoile">✦</span></span>
         <h2 class="titre-section" data-split>Me contacter</h2>
         <div class="chapo"><span class="chapo-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="i-avion"><path d="M3.5 11.2 L20.5 4 L15.2 20 L11.6 12.8 Z" /><path d="M11.6 12.8 L20.5 4" /></g></svg></span><p class="chapo-texte">Pour un stage, un projet de recherche ou un échange sur les questions de sécurité internationale.</p><span class="chapo-reflet" aria-hidden="true"></span></div>
       </div>
@@ -1471,16 +1540,29 @@
       "Ski alpin": "Alpine skiing",
       "Sports automobiles": "Motorsport",
       "Curriculum vitæ": "Curriculum vitae",
-      "Mon CV complet, bientôt à consulter en ligne ou à télécharger.": "My full CV, soon available to view online or download.",
-      "Mon CV complet, à consulter en ligne ou à télécharger.": "My full CV, to view online or download.",
+      "Mon parcours sur une page, rédigé en LaTeX.": "My background on one page, written in LaTeX.",
+      "Curriculum vitæ · PDF": "Curriculum vitae · PDF",
       "En cours de rédaction": "In progress",
-      "Mon CV, rédigé en LaTeX, sera mis en ligne prochainement.": "My CV, written in LaTeX, will be available online soon.",
-      "Il semble que votre navigateur ne puisse pas afficher le PDF intégré. Vous pouvez": "It seems your browser cannot display the embedded PDF. You can",
-      "télécharger le PDF": "download the PDF",
-      "ou utiliser l'image d'aperçu ci-dessous.": "or use the preview image below.",
+      "Consultez mon CV": "View my CV",
+      "Cliquez sur l'image ou sur le bouton ci-dessous pour ouvrir mon CV en PDF dans un nouvel onglet.": "Click the image or the button below to open my CV as a PDF in a new tab.",
+      "Mon CV": "My CV",
+      "Rédigé en LaTeX, il sera mis en ligne prochainement.": "Written in LaTeX, it will be available online soon.",
+      "Voir le CV en PDF": "View my CV (PDF)",
       "Aperçu du CV": "CV preview",
-      "Télécharger mon CV": "Download my CV",
-      "Ouvrir dans un nouvel onglet": "Open in a new tab",
+      "Mes projets": "My projects",
+      "Voici une sélection de mes projets. Cliquez sur une image pour découvrir le projet.": "A selection of my projects. Click an image to explore each one.",
+      "Capsule vidéo · 5 min": "Video capsule · 5 min",
+      "À venir": "Coming soon",
+      "Aperçu bientôt disponible": "Preview coming soon",
+      "Aperçu de ma capsule": "Preview of my video capsule",
+      "Analyse critique : Perma.cc": "Critical review: Perma.cc",
+      "Capsule scientifique de 5 minutes réalisée dans le cours POL-6078 : l'histoire de l'outil, une comparaison avec des outils semblables et une démonstration.": "A 5-minute scientific video made for the POL-6078 course: the history of the tool, a comparison with similar tools and a demonstration.",
+      "Voir la capsule": "Watch the capsule",
+      "Projet de session · R Markdown": "Term project · R Markdown",
+      "Projet de session (POL-6078)": "Term project (POL-6078)",
+      "Aperçu du projet de session": "Preview of the term project",
+      "Un court projet de recherche mené avec des outils numériques, de la question de recherche jusqu'à la discussion des résultats. Cliquez sur l'image ou sur le bouton pour l'explorer.": "A short research project carried out with digital tools, from the research question to the discussion of the results. Click the image or the button to explore it.",
+      "Voir le projet complet": "See the full project",
       "Me contacter": "Contact me",
       "Pour un stage, un projet de recherche ou un échange sur les questions de sécurité internationale.": "For an internship, a research project or a conversation about international security.",
       "Courriel : écrire à tom.seveno56@gmail.com": "Email: write to tom.seveno56@gmail.com",
@@ -2563,19 +2645,24 @@
       });
     });
 
-    /* ---------- 11. CV : le code du ReadMe s'affiche quand la section porte data-cv="oui" ---------- */
-    (function () {
-      var section = document.getElementById('cv'), modele = document.getElementById('cv-modele');
-      if (!section || !modele || section.getAttribute('data-cv') !== 'oui') return;
-      var bloc = modele.content.cloneNode(true);
-      if (langueSite === 'en') { traduireArbre(bloc, 'en'); traduireAttributs(bloc, 'en'); }
-      var attente = section.querySelector('.cv-attente');
-      if (attente) attente.remove();
-      modele.replaceWith(bloc);
-      var chapo = section.querySelector('.chapo-texte');
-      if (chapo) chapo.textContent = t('Mon CV complet, à consulter en ligne ou à télécharger.');
-      if (aGsap) ScrollTrigger.refresh();
-    })();
+    /* ---------- 11. CV et projets : une carte reste « à venir » tant que son image d'aperçu n'est pas en ligne ---------- */
+    var minuterieFiches;
+    document.querySelectorAll('.fiche').forEach(function (carte) {
+      var img = carte.querySelector('.apercu img');
+      if (!img) return;
+      function aVenir() {
+        carte.classList.add('a-venir');
+        carte.querySelectorAll('a').forEach(function (a) { a.setAttribute('tabindex', '-1'); a.setAttribute('aria-disabled', 'true'); });
+        if (aGsap) { clearTimeout(minuterieFiches); minuterieFiches = setTimeout(function () { ScrollTrigger.refresh(); }, 250); }   // la hauteur des fiches a pu changer
+      }
+      if (carte.querySelector('a[href*="LIEN-VERS"]')) aVenir();               // lien de la vidéo pas encore indiqué
+      else if (img.complete && img.naturalWidth === 0) aVenir();               // image absente (déjà constaté)
+      else img.addEventListener('error', aVenir);                              // image absente (constaté plus tard)
+    });
+    // Un lien d'une carte « à venir » ne mène nulle part
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.a-venir a')) e.preventDefault();
+    });
   })();
   </script>
 </body>
