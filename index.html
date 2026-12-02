@@ -422,12 +422,13 @@
     }
     /* Spécialité, dans la phrase : surlignée en rose, soulignée, avec une flèche ; c'est un lien vers le programme */
     .spec-lien {
+      --spec: var(--rose-nuit); --spec-fond: rgba(236, 110, 159, .28); --spec-fond2: rgba(236, 110, 159, .14); --spec-survol: #fff;
       position: relative; white-space: nowrap; text-decoration: none;
-      font-weight: 600; color: var(--rose-nuit);
+      font-weight: 600; color: var(--spec);
       padding: 1px 5px 2px; margin: 0 -1px; border-radius: 5px;
       background-image:
         linear-gradient(105deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .38) 50%, rgba(255, 255, 255, 0) 70%),
-        linear-gradient(90deg, rgba(236, 110, 159, .28), rgba(236, 110, 159, .14));
+        linear-gradient(90deg, var(--spec-fond), var(--spec-fond2));
       background-repeat: no-repeat;
       background-size: 45% 100%, 0% 100%;
       background-position: -80% 0, left center;
@@ -435,7 +436,7 @@
     }
     .spec-lien::before {   /* soulignement qui se dessine */
       content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; border-radius: 2px;
-      background: var(--rose-nuit); transform: scaleX(0); transform-origin: left; transition: transform 1.1s var(--sortie) .85s;
+      background: var(--spec); transform: scaleX(0); transform-origin: left; transition: transform 1.1s var(--sortie) .85s;
     }
     .spec-fleche {
       display: inline-block; width: .78em; height: .78em; margin-left: 4px; vertical-align: -.04em; overflow: visible;
@@ -449,11 +450,15 @@
       box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .6);
       opacity: 0; transition: opacity .3s ease, translate .5s var(--sortie);
     }
-    .escale.active .spec-lien { background-size: 45% 100%, 100% 100%; animation: spec-brille 1.5s cubic-bezier(.45, 0, .2, 1) 1.5s both; }
-    .escale.active .spec-lien::before { transform: scaleX(1); }
-    .escale.active .spec-fleche { opacity: 1; transform: none; }
+    .escale.active .spec-lien, .fiche.vue .spec-lien { background-size: 45% 100%, 100% 100%; animation: spec-brille 1.5s cubic-bezier(.45, 0, .2, 1) 1.5s both; }
+    .escale.active .spec-lien::before, .fiche.vue .spec-lien::before { transform: scaleX(1); }
+    .escale.active .spec-fleche, .fiche.vue .spec-fleche { opacity: 1; transform: none; }
+    /* Sur les pages claires : couleurs adaptées (et rose clair en mode sombre) */
+    [data-theme="papier"] .spec-lien { --spec: var(--acc); --spec-fond: rgba(168, 35, 90, .16); --spec-fond2: rgba(168, 35, 90, .07); --spec-survol: var(--txt); }
+    html[data-mode="sombre"] [data-theme="papier"] .spec-lien { --spec-fond: rgba(236, 110, 159, .28); --spec-fond2: rgba(236, 110, 159, .14); --spec-survol: #fff; }
+    [data-theme="papier"] .spec-lien::after { color: var(--fond); background: var(--txt); }
     @keyframes spec-brille { from { background-position: -80% 0, left center; } to { background-position: 180% 0, left center; } }
-    .spec-lien:hover, .spec-lien:focus-visible { color: #fff; background-size: 45% 100%, 100% 100%; transition-delay: 0s; }
+    .spec-lien:hover, .spec-lien:focus-visible { color: var(--spec-survol); background-size: 45% 100%, 100% 100%; transition-delay: 0s; }
     .spec-lien:hover .spec-fleche, .spec-lien:focus-visible .spec-fleche { opacity: 1; transform: translate(2px, -2px); transition-delay: 0s; }
     .spec-lien:hover::after, .spec-lien:focus-visible::after { opacity: 1; translate: -50% 0; }
     .no-js .spec-lien { background-size: 45% 100%, 100% 100%; }
@@ -628,6 +633,21 @@
     }
     .apercu img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s var(--sortie); }
     .apercu:hover img, .apercu:focus-visible img { transform: scale(1.04); }
+    /* Bouton posé au centre de l'image d'aperçu (toute l'image est le lien) */
+    .bouton-image {
+      position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 1;
+      display: inline-flex; align-items: center; gap: 12px; padding: 9px 22px 9px 9px; border-radius: 999px; white-space: nowrap;
+      font: 600 1rem/1 var(--titre); color: #fff;
+      background: rgba(13, 22, 40, .8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 18px 40px -16px rgba(0, 0, 0, .7);
+      transition: background-color .35s, color .35s, scale .6s var(--sortie);
+    }
+    .bouton-image .rond { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--rose-nuit); color: var(--nuit); transition: background-color .35s, color .35s; }
+    .bouton-image svg { width: 15px; height: 15px; fill: currentColor; stroke: none; }
+    .bouton-image .rond svg { margin-left: 2px; }
+    .apercu:hover .bouton-image, .apercu:focus-visible .bouton-image { background: var(--rose-nuit); color: var(--nuit); scale: 1.06; }
+    .apercu:hover .bouton-image .rond, .apercu:focus-visible .bouton-image .rond { background: var(--nuit); color: var(--rose-nuit); }
+    .a-venir .bouton-image { display: none; }
     .apercu-attente {   /* affiché tant que l'image d'aperçu n'est pas en ligne */
       position: absolute; inset: 0; display: none; place-items: center; align-content: center; gap: 12px; padding: 20px; text-align: center;
       font-family: var(--titre); font-weight: 600; font-size: .92rem; color: var(--txt2);
@@ -940,7 +960,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .g-pouls, .hs-etoile, .escale.active .spec-lien, .parcours-etoiles .sc, .contact-etoiles .sc, .i-molette, .i-onde, .i-clic, .i-ecrit, .i-point, .i-fleche, .i-avion, .i-lecture, .canal-ico::before, .canal-ico::after { animation: none; }
+      .g-pouls, .hs-etoile, .escale.active .spec-lien, .fiche.vue .spec-lien, .parcours-etoiles .sc, .contact-etoiles .sc, .i-molette, .i-onde, .i-clic, .i-ecrit, .i-point, .i-fleche, .i-avion, .i-lecture, .canal-ico::before, .canal-ico::after { animation: none; }
       .escale > div > * { opacity: 1; transform: none; }
     }
   </style>
@@ -1305,13 +1325,13 @@
         <article class="projet fiche">
           <a href="https://youtu.be/UuQ2nNQQaSE" class="image apercu" target="_blank" rel="noopener">
             <img src="capsule/capsule.png" alt="Aperçu de ma capsule" width="1280" height="720" />
+            <span class="bouton-image"><span class="rond" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5 L19 12 L7 19.5 Z" /></svg></span>Voir la capsule</span>
             <span class="apercu-attente" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.6" /><path d="M10.4 9.3 L15 12 L10.4 14.7 Z" /></svg>Aperçu bientôt disponible</span>
           </a>
           <div class="inner fiche-texte">
             <span class="fiche-type">Capsule vidéo · 5 min<span class="badge">À venir</span></span>
-            <h3>Analyse critique : Perma.cc</h3>
-            <p>Capsule scientifique de 5 minutes réalisée dans le cours POL-6078 : l'histoire de l'outil, une comparaison avec des outils semblables et une démonstration.</p>
-            <p class="fiche-actions"><a href="https://youtu.be/UuQ2nNQQaSE" target="_blank" rel="noopener" class="bouton">Voir la capsule <span aria-hidden="true">↗</span></a></p>
+            <h3>Citer le Web sans craindre l'erreur 404 : présentation de l'outil PERMA.CC</h3>
+            <p>Capsule vidéo réalisée sur l'outil <a class="spec-lien" href="https://perma.cc" target="_blank" rel="noopener" data-info="Voir l'outil" aria-label="Perma.cc : voir le site de l'outil (nouvel onglet)">perma.cc<svg class="spec-fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 L17 7" /><path d="M9 7 H17 V15" /></svg></a> dans le cours Outils numériques en sciences sociales (POL-6078), Université Laval, automne 2026.</p>
           </div>
         </article>
 
@@ -1319,13 +1339,13 @@
         <article class="projet fiche">
           <a href="projet_session/projet.html" class="image apercu" target="_blank" rel="noopener">
             <img src="projet_session/projet.png" alt="Aperçu du projet de session" width="1280" height="720" />
+            <span class="bouton-image"><span class="rond" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3 H14 L19 8 V21 H7 Z" /></svg></span>Voir le projet complet</span>
             <span class="apercu-attente" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5 H20" /><path d="M7 16 V11.5" /><path d="M11 16 V7.5" /><path d="M15 16 V9.5" /><path d="M19 16 V5.5" /></svg>Aperçu bientôt disponible</span>
           </a>
           <div class="inner fiche-texte">
             <span class="fiche-type">Projet de session · R Markdown<span class="badge">À venir</span></span>
             <h3>Projet de session (POL-6078)</h3>
             <p>Un court projet de recherche mené avec des outils numériques, de la question de recherche jusqu'à la discussion des résultats. Cliquez sur l'image ou sur le bouton pour l'explorer.</p>
-            <p class="fiche-actions"><a href="projet_session/projet.html" target="_blank" rel="noopener" class="bouton">Voir le projet complet <span aria-hidden="true">↗</span></a></p>
           </div>
         </article>
 
@@ -1555,8 +1575,11 @@
       "À venir": "Coming soon",
       "Aperçu bientôt disponible": "Preview coming soon",
       "Aperçu de ma capsule": "Preview of my video capsule",
-      "Analyse critique : Perma.cc": "Critical review: Perma.cc",
-      "Capsule scientifique de 5 minutes réalisée dans le cours POL-6078 : l'histoire de l'outil, une comparaison avec des outils semblables et une démonstration.": "A 5-minute scientific video made for the POL-6078 course: the history of the tool, a comparison with similar tools and a demonstration.",
+      "Citer le Web sans craindre l'erreur 404 : présentation de l'outil PERMA.CC": "Citing the Web without fearing the 404 error: an introduction to PERMA.CC",
+      "Capsule vidéo réalisée sur l'outil": "Video capsule about the",
+      "dans le cours Outils numériques en sciences sociales (POL-6078), Université Laval, automne 2026.": "tool, made for the course Digital Tools in the Social Sciences (POL-6078), Université Laval, fall 2026.",
+      "Voir l'outil": "Visit the tool",
+      "Perma.cc : voir le site de l'outil (nouvel onglet)": "Perma.cc: visit the tool's website (new tab)",
       "Voir la capsule": "Watch the capsule",
       "Projet de session · R Markdown": "Term project · R Markdown",
       "Projet de session (POL-6078)": "Term project (POL-6078)",
@@ -2659,6 +2682,13 @@
       else if (img.complete && img.naturalWidth === 0) aVenir();               // image absente (déjà constaté)
       else img.addEventListener('error', aVenir);                              // image absente (constaté plus tard)
     });
+    // Le lien de la description se révèle quand la fiche arrive à l'écran (comme « sécurité internationale »)
+    if ('IntersectionObserver' in window) {
+      var ioFiches = new IntersectionObserver(function (entrees) {
+        entrees.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('vue'); ioFiches.unobserve(e.target); } });
+      }, { threshold: 0.45 });
+      document.querySelectorAll('.fiche').forEach(function (f) { ioFiches.observe(f); });
+    } else document.querySelectorAll('.fiche').forEach(function (f) { f.classList.add('vue'); });
     // Un lien d'une carte « à venir » ne mène nulle part
     document.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('.a-venir a')) e.preventDefault();
