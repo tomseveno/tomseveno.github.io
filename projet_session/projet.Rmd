@@ -1,0 +1,150 @@
+---
+title: "Calcul ou imitation ?"
+subtitle: "L'appropriation de l'intelligence artificielle générative par les organisations terroristes et les acteurs isolés (2022-2026)"
+author: "Tom Séveno · Université Laval"
+date: "Projet de session · POL-6078 Outils numériques en sciences sociales · Automne 2026"
+lang: fr
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    code_folding: hide
+    df_print: kable
+---
+
+<!--
+  SQUELETTE DU PROJET : supprime ces commentaires au fur et à mesure.
+  - Les commentaires comme celui-ci ne s'affichent pas dans le HTML.
+  - Pour générer le HTML, dans la console R de Positron :
+      rmarkdown::render("projet_session/projet.Rmd")
+-->
+
+```{r setup, include = FALSE}
+# Options générales des blocs de code : le code reste consultable
+# (bouton « Code »), sans les messages des packages.
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      fig.align = "center", fig.width = 8, fig.height = 4.5)
+```
+
+# Présentation du projet {-}
+
+<!-- 3 ou 4 phrases : le sujet, le lien avec ton devis de recherche
+     (ce projet en est un pré-test à petite échelle) et ce que le lecteur va trouver. -->
+
+*À rédiger.*
+
+# Question de recherche et hypothèse
+
+## Question de recherche
+
+<!-- La question de ton devis, en une phrase. -->
+
+*À rédiger.*
+
+## Revue de la littérature
+
+<!-- Courte synthèse, reformulée, de la revue de ton devis : ce qu'on sait des
+     organisations terroristes et des acteurs isolés face à l'IA générative,
+     les deux explications de ton titre (calcul et imitation), ce qu'apporte
+     la criminologie, et ce qui manque. Ton hypothèse découle de ce manque. -->
+
+*À rédiger.*
+
+## Hypothèses
+
+<!-- Une ou deux hypothèses, formulées pour être vérifiables avec les données
+     de la partie suivante : « si ..., alors on devrait observer ... ». -->
+
+*À rédiger.*
+
+## Outils utilisés
+
+<!-- Consigne : nomme les outils (ex. Google Scholar, Zotero) et explique pourquoi
+     et comment tu t'en es servi : mots-clés, filtres, nombre de textes retenus,
+     organisation dans Zotero. Une capture d'écran (dossier images/) rend la démarche visible. -->
+
+*À rédiger.*
+
+# Collecte de données
+
+## L'outil choisi
+
+<!-- Présente l'outil (ex. Eureka.cc) : ce qu'il contient, qui y a accès,
+     pourquoi il convient à ta question. -->
+
+*À rédiger.*
+
+## Démarche de collecte
+
+<!-- Consigne : explique en détail comment tu as collecté tes données.
+     Équation de recherche exacte, période (2022-2026 : note jusqu'à quelle date
+     de 2026 tu as collecté), sources, filtres, nombre de résultats, critères pour
+     retenir un cas. Assez précis pour que quelqu'un puisse refaire la même collecte. -->
+
+*À rédiger.*
+
+## Données obtenues
+
+<!-- Tes fichiers sont dans data/ :
+     - articles_par_annee.csv : nombre d'articles par année pour chaque requête
+       (IA générative + organisations terroristes, IA générative + acteurs isolés,
+       et IA générative seule pour comparer) ;
+     - codage.csv : un cas par ligne, c'est-à-dire un usage documenté de l'IA
+       générative par une organisation ou un acteur isolé (dates au format AAAA-MM-JJ).
+     Décris ta grille de codage : chaque variable et ses catégories, et surtout
+     les critères qui te font coder un cas « calcul » ou « imitation ». -->
+
+*À rédiger.*
+
+# Analyse et visualisation des données
+
+## L'outil choisi
+
+<!-- Consigne : détaille l'outil (ex. R avec le tidyverse et ggplot2, dans Positron)
+     et explique comment tu t'en es servi. Ton code va dans code/,
+     tes graphiques exportés dans images/. -->
+
+*À rédiger.*
+
+## Résultats
+
+<!-- Tes graphiques, chacun suivi de 2 ou 3 phrases sur ce qu'il montre. -->
+
+*À rédiger.*
+
+## Retour sur les hypothèses
+
+<!-- Confirmées, nuancées ou infirmées ? Qu'est-ce que ça apporte à ton devis ? -->
+
+*À rédiger.*
+
+# Discussion
+
+## Le choix des outils
+
+<!-- Consigne : justifie tes choix par tes valeurs, ta philosophie de recherche
+     et les six critères du livre d'outils :
+       accessibilité · communauté d'utilisateurs · popularité dans le domaine ·
+       compatibilité avec d'autres outils · transparence et réplicabilité ·
+       adaptabilité et flexibilité.
+     Un tableau « outil retenu / alternative » fonctionne bien
+     (ex. Eureka ou Factiva, R ou Excel). -->
+
+*À rédiger.*
+
+## Limites
+
+<!-- Les limites de tes données et de tes outils, et ce que ton devis
+     ferait de plus à grande échelle. -->
+
+*À rédiger.*
+
+# Références {-}
+
+<!-- Astuce : exporte ta bibliothèque Zotero en BibTeX (references.bib, dans ce dossier)
+     et ajoute la ligne « bibliography: references.bib » dans l'en-tête.
+     Cite avec [@cle] : la liste des références se construit ici toute seule. -->
+
+<!-- Facultatif : une phrase sur ton usage de l'IA (ex. aide pour la structure
+     du document ou pour le code R). Ça va dans le sens du critère de transparence. -->
