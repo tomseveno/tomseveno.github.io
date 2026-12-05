@@ -1,0 +1,5 @@
+etape,outil,acces,champ_recherche,periode,resultats,remarque
+Revue de littérature,OpenAlex (API),Libre,Titre et résumé,2023-01-01 au 2026-11-30,221,Requête reproductible ; ventilation par année
+Revue de littérature,Semantic Scholar (API bulk),Libre,Titre et résumé,2023-2026,109,Requête reproductible
+Collecte de données,Factiva (Dow Jones),Abonnement (Bibliothèque de l'Université Laval),Titre et premier paragraphe (hlp),2022-11-30 au 2026-11-30,574,Anglais et français ; 351 titres après regroupement des doublons similaires
+Collecte de données,Eureka (Cision),Abonnement (Bibliothèque de l'Université Laval),Titre et chapeau (TIT_HEAD),2022-11-30 au 2026-11-30,52,Onglet Presse ; couverture surtout francophone

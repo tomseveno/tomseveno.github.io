@@ -1,0 +1,24 @@
+Requêtes exactes utilisées pour le projet (interrogations du 3 et du 4 décembre 2026)
+
+=== Factiva (Dow Jones), via la Bibliothèque de l'Université Laval ===
+Réglages communs : période du 30/11/2022 au 30/11/2026 ; doublons : « Similaire » ; toutes les sources.
+Comptage annuel : graphique « Date » du volet de découverte (répartition annuelle).
+
+Q1 — IA générative + terrorisme ou extrémisme (574 articles ; 351 titres après regroupement des doublons)
+hlp=(ChatGPT or chatbot* or "generative AI" or "generative artificial intelligence" or "AI-generated" or "IA générative" or "intelligence artificielle générative") and hlp=(terroris* or terrorist* or jihadis* or djihadis* or extremis* or extrémis*) and (la=en or la=fr)
+
+Q2 — IA générative + organisations terroristes (157 articles)
+hlp=(ChatGPT or chatbot* or "generative AI" or "generative artificial intelligence" or "AI-generated" or "IA générative" or "intelligence artificielle générative") and hlp=("Islamic State" or ISIS or Daesh or "al-Qaeda" or "al-Qaida" or Hezbollah or Houthi* or "Boko Haram" or Shabaab or "État islamique" or "Al-Qaïda" or "terrorist group*" or "terrorist organi*" or "groupe terroriste*" or "organisation terroriste*" or "jihadist group*" or "groupe djihadiste*" or neo-Nazi* or néonazi*) and (la=en or la=fr)
+
+Q3 — IA générative + acteurs isolés et tueries (635 articles)
+hlp=(ChatGPT or chatbot* or "generative AI" or "generative artificial intelligence" or "AI-generated" or "IA générative" or "intelligence artificielle générative") and hlp=("lone wolf" or "lone wolves" or "lone actor*" or "lone-actor*" or "lone attacker*" or "lone offender*" or "mass shooting*" or "mass shooter*" or "school shooting*" or "school shooter*" or "loup solitaire" or "loups solitaires" or tuerie*) and (la=en or la=fr)
+
+=== Eureka (Cision), via la Bibliothèque de l'Université Laval ===
+Mode expert, période du 30-11-2022 au 30-11-2026, onglet Presse (52 résultats)
+TIT_HEAD=(ChatGPT | chatbot* | "IA générative" | "intelligence artificielle générative" | "generative AI" | "AI-generated") & TIT_HEAD=(terroris* | djihadis* | jihadis* | extrémis* | extremis*)
+
+=== OpenAlex (API) — 221 publications ===
+https://api.openalex.org/works?filter=title_and_abstract.search:("generative AI" OR ChatGPT OR "large language model" OR chatbot) AND (terrorism OR terrorist OR extremism OR extremist),from_publication_date:2023-01-01,to_publication_date:2026-11-30&group_by=publication_year
+
+=== Semantic Scholar (API, recherche « bulk ») — 109 publications ===
+https://api.semanticscholar.org/graph/v1/paper/search/bulk?query=("generative AI" | ChatGPT | "large language model" | chatbot) + (terrorism | terrorist | extremism | extremist)&year=2023-2026&fields=year

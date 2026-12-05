@@ -1,0 +1,204 @@
+%-------------------------
+% CV de Tom Séveno
+% Gabarit : CV de Matty, d'après Jake's Resume (https://github.com/jakegut/resume)
+% Licence du gabarit : MIT
+%-------------------------
+
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[french]{babel}
+\frenchsetup{StandardLists=true} % garde les listes du gabarit
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{fontawesome5}
+
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{} % vide l'en-tête et le pied de page
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Marges
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-0.6in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Titres de section
+\titleformat{\section}{
+  \vspace{-5pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% PDF lisible par les logiciels de recrutement
+\pdfgentounicode=1
+
+% -------------------- COMMANDES --------------------
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+% Les colonnes de gauche passent à la ligne si le texte est long (tabularx)
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabularx}{0.97\textwidth}[t]{@{}X@{\hspace{1em}}r@{}}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabularx}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabularx}{0.97\textwidth}{@{}X@{\hspace{1em}}r@{}}
+      \small#1 & #2 \\
+    \end{tabularx}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\setlength{\footskip}{4.08003pt}
+
+% -------------------- DÉBUT DU DOCUMENT --------------------
+\begin{document}
+
+% -------------------- EN-TÊTE --------------------
+\begin{center}
+    \textbf{\Huge \scshape Tom Séveno} \\ \vspace{5pt}
+    \textit{Master's student in International Studies (major in International Security), Université Laval} \\ \vspace{6pt}
+    \small
+    \faIcon{map-marker-alt}~Québec, Canada \quad
+    \faIcon{envelope}~\href{mailto:tom.seveno56@gmail.com}{\underline{tom.seveno56@gmail.com}} \quad
+    \faIcon{linkedin}~\href{https://www.linkedin.com/in/tom-s\%C3\%A9veno-1286243b2/}{\underline{LinkedIn}} \quad
+    \faIcon{github}~\href{https://github.com/tomseveno}{\underline{GitHub}}
+\end{center}
+
+% -------------------- FORMATION --------------------
+\section{Formation}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Université Laval}{Depuis sept. 2026}
+      {Maîtrise en études internationales, majeure en sécurité internationale}{Québec, Canada}
+      \resumeItemListStart
+        \resumeItem{Cours : sécurité internationale, outils numériques (R)}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Institut catholique d'études supérieures (ICES)}{2023 -- 2026}
+      {Licence de science politique}{La Roche-sur-Yon, France}
+      \vspace{3pt}
+
+    \resumeSubheading
+      {University of West Alabama}{Janv. -- juin 2025}
+      {Semestre de mobilité internationale}{Livingston, Alabama, États-Unis}
+      \resumeItemListStart
+        \resumeItem{Étude du système politique et juridique américain}
+        \resumeItem{GPA de 4,0 sur 4,0 ; inscrit à la \textit{President's List}}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Lycée La Mennais}{2019 -- 2022}
+      {Baccalauréat}{Ploërmel, France}
+
+  \resumeSubHeadingListEnd
+
+% -------------------- RECHERCHE --------------------
+\section{Recherche}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Calcul ou imitation ? L'appropriation de l'IA générative par les organisations terroristes et les acteurs isolés}{2026}
+      {Projet de recherche en sécurité internationale, Université Laval}{Québec, Canada}
+      \resumeItemListStart
+        \resumeItem{Étude de 49 cas (2022-2026) tirés de Factiva et de sources ouvertes : tests statistiques et graphiques dans R}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {L'intelligence artificielle au service du terrorisme}{2025}
+      {Projet de recherche, Institut catholique d'études supérieures (ICES)}{La Roche-sur-Yon, France}
+
+  \resumeSubHeadingListEnd
+
+% -------------------- EXPÉRIENCE --------------------
+\section{Expérience professionnelle et militaire}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Eureden (coopérative agricole)}{Depuis 2023}
+      {Responsable saisonnier de la collecte des céréales}{Ploërmel, France}
+      \resumeItemListStart
+        \resumeItem{Travail en autonomie complète sur le site ; responsable du magasin et des saisonniers}
+        \resumeItem{Coordination avec les transporteurs et les agriculteurs ; saisie et contrôle des données de traçabilité}
+        \resumeItem{Réception et enregistrement des livraisons : pesée, échantillonnage, contrôle}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Armée de terre, 511\textsuperscript{e} régiment du Train}{Oct. 2023}
+      {Préparation militaire Terre}{Auxonne, France}
+      \resumeItemListStart
+        \resumeItem{Major de l'épreuve du parcours d'obstacles}
+        \resumeItem{Discipline militaire, vie en collectivité, gestion de la fatigue et du stress}
+        \resumeItem{Découverte de la chaîne opérationnelle de l'Armée de terre}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Musée de la Résistance (Musée de France)}{Déc. 2018}
+      {Stagiaire}{Saint-Marcel, France}
+      \resumeItemListStart
+        \resumeItem{Accueil des visiteurs ; catalogage et indexation d'ouvrages historiques ; manipulation d'objets rares}
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+% -------------------- COMPÉTENCES --------------------
+\section{Compétences}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Sécurité et défense} : terrorisme, technologies émergentes, gestion de crise, politiques de défense, droit international \\
+     \textbf{Analyse et rédaction} : notes de décision et d'orientation, revues de littérature, synthèses documentaires \\
+     \textbf{Recherche et données} : Factiva, Eureka, OpenAlex, Zotero, R (tidyverse, ggplot2), R Markdown \\
+     \textbf{Outils} : Git et GitHub, \LaTeX, Pack Office, certification PIX (615)
+    }}
+ \end{itemize}
+
+% -------------------- LANGUES --------------------
+\section{Langues}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Français} : langue maternelle \quad \textbf{Anglais} : courant (B2) \quad \textbf{Espagnol} : A2 \quad \textbf{Italien} : A1 \quad \textbf{Russe} : en apprentissage
+    }}
+ \end{itemize}
+
+% -------------------- CENTRES D'INTÉRÊT --------------------
+\section{Centres d'intérêt}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{Astronomie, échecs, musculation, badminton, ski alpin, sports automobiles}}
+ \end{itemize}
+
+\end{document}

@@ -1,0 +1,105 @@
+/* Projet de session POL-6078 : mise en page sobre, pensée pour la lecture */
+/* Polices intégrées (Archivo et Source Serif 4, licence SIL OFL) : la page n'appelle aucun serveur extérieur. */
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 500; font-display: swap; src: url("polices/archivo-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 700; font-display: swap; src: url("polices/archivo-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400; font-display: swap; src: url("polices/source-serif-4-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: swap; src: url("polices/source-serif-4-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400; font-display: swap; src: url("polices/source-serif-4-latin-400-italic.woff2") format("woff2"); }
+
+:root {
+  --texte-couleur: #1E2430;
+  --gris: #5A6270;
+  --ligne: #DADDD6;
+  --fond: #F6F7F4;
+  --accent: #A8235A;   /* la couleur du « calcul » dans les figures */
+  --bleu: #4F72B0;     /* la couleur de l'« imitation » dans les figures */
+  --titre: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --texte: "Source Serif 4", Georgia, "Times New Roman", serif;
+}
+
+body { font-family: var(--texte); font-size: 17px; line-height: 1.75; color: var(--texte-couleur); background: #fff; }
+.main-container { max-width: 1080px; }
+h1, h2, h3, h4, .title, .subtitle, .author, .date, #TOC, .tocify, .btn, table th, caption, .caption { font-family: var(--titre); }
+
+/* Lignes de texte pas trop longues ; les figures et les tableaux gardent toute la largeur */
+.section > p, .section > ul, .section > ol, .section > blockquote, .resume, .hypothese { max-width: 44em; }
+
+/* En-tête */
+#header { margin: 2.4em 0 2em; padding-bottom: 1.4em; border-bottom: 1px solid var(--ligne); }
+#header .title { font-size: 2.1em; font-weight: 700; color: var(--texte-couleur); margin: 0 0 .3em; padding-top: 0; border-top: none; }
+#header .subtitle { font-size: 1.15em; font-weight: 500; color: var(--gris); line-height: 1.45; margin: 0 0 .9em; }
+#header .author { font-size: 1em; font-weight: 700; margin: 0; }
+#header .date { font-size: .9em; color: var(--gris); margin: .15em 0 0; }
+
+/* Titres */
+h1 { font-size: 1.6em; font-weight: 700; margin-top: 2.6em; padding-top: .9em; border-top: 1px solid var(--ligne); }
+h2 { font-size: 1.25em; font-weight: 700; margin-top: 2em; }
+h3 { font-size: 1.05em; font-weight: 700; margin-top: 1.5em; }
+.header-section-number { color: var(--accent); margin-right: .3em; }
+a { color: var(--accent); }
+a:hover, a:focus { color: var(--texte-couleur); }
+
+/* Table des matières */
+.tocify { border: none; border-left: 1px solid var(--ligne); border-radius: 0; font-size: .86em; }
+.tocify .list-group-item { border: none; background: transparent; color: var(--gris); padding: 4px 12px; }
+.tocify .list-group-item.active, .tocify .list-group-item.active:hover, .tocify .list-group-item.active:focus {
+  background: transparent; color: var(--accent); font-weight: 700;
+}
+
+/* Encadrés : seulement le résumé et les hypothèses */
+.resume, .hypothese { background: var(--fond); border: 1px solid var(--ligne); padding: 1em 1.3em; margin: 1.4em 0 1.6em; }
+.resume-titre { display: block; font-family: var(--titre); font-weight: 700; margin-bottom: .3em; }
+.resume p:last-child, .hypothese p:last-child { margin-bottom: 0; }
+blockquote { border-left: 3px solid var(--accent); font-size: 1em; padding: .3em 1.1em; margin: 1.4em 0; }
+
+/* Calcul et imitation : deux définitions côte à côte, avec la couleur utilisée dans les figures */
+.lexique { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; margin: 1.4em 0 1.6em; max-width: 44em; }
+.lexique-col { border: 1px solid var(--ligne); padding: .9em 1.1em; }
+.lexique-titre { display: block; font-family: var(--titre); font-weight: 700; margin-bottom: .3em; }
+.lexique-titre::before { content: ""; display: inline-block; width: .7em; height: .7em; margin-right: .45em; background: var(--accent); }
+.lexique-col.imitation .lexique-titre::before { background: var(--bleu); }
+.lexique-col p { margin-bottom: .6em; }
+.lexique-col p:last-child { margin-bottom: 0; font-size: .94em; color: var(--gris); }
+@media (max-width: 760px) { .lexique { grid-template-columns: 1fr; } }
+
+/* Tableaux */
+table { font-size: .9em; }
+table th { border-bottom: 1px solid var(--texte-couleur) !important; }
+.table > tbody > tr > td { border-top: 1px solid var(--ligne); vertical-align: top; }
+caption { color: var(--gris); font-size: .85em; caption-side: top; }
+.note-tableau { font-family: var(--titre); font-size: .8em; color: var(--gris); max-width: 52em; }
+
+/* Figures */
+.figure, .html-widget { margin: 1.4em 0 1.8em; }
+.caption { font-size: .85em; color: var(--gris); }
+img { max-width: 100%; height: auto; }
+
+/* Code */
+pre, code { font-size: .82em; }
+code { padding: 0 3px; background: #F1F2EE; color: inherit; }
+pre code { padding: 0; background: transparent; }
+pre { border: 1px solid var(--ligne); border-radius: 3px; background: #FAFAF9; }
+.btn-default, .code-folding-btn .btn { font-size: .78em; }
+
+/* Références, annexes et pied de page */
+#refs { font-size: .9em; }
+#refs .csl-entry { margin-bottom: .5em; padding-left: 1.5em; text-indent: -1.5em; }
+details { margin: 1em 0; }
+details summary { cursor: pointer; font-family: var(--titre); font-weight: 700; }
+.pied { margin-top: 3em; padding-top: 1em; border-top: 1px solid var(--ligne); font-family: var(--titre); font-size: .82em; color: var(--gris); }
+
+p code, li code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 767px) {
+  body { font-size: 16px; }
+  #header .title { font-size: 1.7em; }
+  .section > table { display: block; overflow-x: auto; }   /* les tableaux larges défilent sur téléphone */
+}
+
+/* Tableau interactif des cas (annexe A) */
+table.dataTable { font-size: .82em; table-layout: fixed; width: 100% !important; }
+table.dataTable td { vertical-align: top; }
+table.dataTable td, table.dataTable th { word-wrap: break-word; overflow-wrap: anywhere; }
+table.dataTable thead th { font-size: .85em; }
+table.dataTable .indices { color: var(--gris); font-size: .92em; }
+.dataTables_wrapper .dataTables_filter input { border: 1px solid var(--ligne); }
