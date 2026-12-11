@@ -1,0 +1,10 @@
+<script>
+// Appliquer tout de suite les réglages du lecteur gardés en mémoire (thème, mode lecture, taille du texte)
+try {
+  var r = document.documentElement;
+  if (localStorage.getItem('projet-theme') === 'sombre') r.classList.add('sombre');
+  if (localStorage.getItem('projet-lecture') === 'oui') r.classList.add('lecture');
+  var t = localStorage.getItem('projet-taille');
+  if (t) r.style.setProperty('--taille', t + 'px');
+} catch (e) {}
+</script>

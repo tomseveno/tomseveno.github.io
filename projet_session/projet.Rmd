@@ -1,8 +1,6 @@
 ---
 title: "Calcul ou imitation ?"
 subtitle: "L'appropriation de l'intelligence artificielle générative par les organisations terroristes et les acteurs isolés (2022-2026)"
-author: "Tom Séveno"
-date: "Projet de session · POL-6078 Outils numériques en sciences sociales · Université Laval · décembre 2026"
 lang: fr-CA
 bibliography: references.bib
 link-citations: true
@@ -20,200 +18,138 @@ output:
     theme: default
     highlight: tango
     css: style/style.css
+    includes:
+      in_header: style/entete.html
     fig_caption: true
     mathjax: null
 ---
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
-                      fig.align = "center", dpi = 160, out.width = "100%")
-knitr::read_chunk("code/analyse.R")
-
-virgule <- function(x, d = 1) formatC(x, format = "f", digits = d, decimal.mark = ",", big.mark = " ")
-fmt_p <- function(p) if (p < 0.001) "*p*\u00a0<\u00a00,001" else paste0("*p*\u00a0=\u00a0", formatC(p, format = "f", digits = 3, decimal.mark = ","))
-pc <- function(k, n) paste0(round(100 * k / n), " %")  # espace insécable avant %
+                      fig.align = "center", fig.width = 9, fig.height = 4.5,
+                      dpi = 160, out.width = "100%")
+langue <- "fr"                                 # langue des figures et des tableaux
+source("code/analyse.R", encoding = "UTF-8")   # toute l'analyse se trouve dans ce script (annexe B)
 ```
 
-```{r paquets, include = FALSE}
-```
+::: {.resume}
+[Résumé]{.intertitre}
 
-```{r theme, include = FALSE}
-```
+Ce projet compare l'usage de l'IA générative par trois types d'acteurs de la violence politique entre 2022 et 2026 : les acteurs isolés, les communautés de sympathisants en ligne et les organisations armées. Je teste deux explications : l'acteur se sert de l'IA pour obtenir ce qui lui manque (calcul rationnel), ou parce que d'autres le font (imitation). Sur `r n_cas` cas tirés de la presse (Factiva) et analysés avec R, les acteurs isolés s'en servent surtout pour préparer une attaque (`r pc(k_iso, n_iso)` de leurs cas). Les communautés en ligne s'en servent pour leur propagande et, dans `r pc(im_com, n_com)` de leurs cas, copient un format ou suivent un guide venus d'autres partisans, comme les bulletins d'information présentés par des présentateurs créés par IA. La part des cas de préparation d'attaque passe de `r pc(par_periode$k[1], par_periode$n[1])` en 2022-2023 à `r pc(par_periode$k[3], par_periode$n[3])` en 2025-2026. Même s'ils restent fragiles, car les acteurs isolés et les communautés ne sont pas observés de la même façon, ces résultats suggèrent que le calcul et l'imitation expliquent des usages différents de l'IA plutôt que de s'opposer.
+:::
 
-```{r donnees, include = FALSE}
-```
+Ce travail suit le cycle de recherche hypothético-déductif, en quatre étapes (schéma ci-dessous).
 
-```{r calculs-texte, include = FALSE}
-# Les chiffres tirés des données sont calculés ici : aucun n'est tapé à la main
-eff <- table(cas$type_acteur)
-k_iso <- sum(cas$operationnel[cas$groupe == "Isolés et cellules"]); n_iso <- sum(cas$groupe == "Isolés et cellules")
-k_org <- sum(cas$operationnel[cas$groupe == "Réseaux et organisations"]); n_org <- sum(cas$groupe == "Réseaux et organisations")
-k_res <- sum(cas$operationnel[cas$encastrement == 3]); n_res <- sum(cas$encastrement == 3)
-k_o4 <- sum(cas$operationnel[cas$encastrement == 4]); n_o4 <- sum(cas$encastrement == 4)
-im_res <- sum(cas$indice_imitation[cas$encastrement == 3])
-im_iso <- sum(cas$indice_imitation[cas$encastrement <= 2])
-im_o4 <- sum(cas$indice_imitation[cas$encastrement == 4])
-ca_o4 <- sum(cas$indice_calcul[cas$encastrement == 4])
-mois_fr <- c("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
-en_lettres <- function(d) paste(mois_fr[as.integer(substr(d, 6, 7))], substr(d, 1, 4))
-premier <- en_lettres(min(cas$date)); dernier <- en_lettres(max(cas$date))
-n_pays <- length(unique(unlist(strsplit(cas$pays[!grepl("en ligne", cas$pays)], " / "))))
-per_k <- as.vector(tapply(cas$operationnel, cas$periode, sum)); per_n <- as.vector(table(cas$periode))
-int_k <- as.vector(tapply(as.integer(cas$canal) == 1, cas$periode, sum))
-iso_conv <- sum(cas$encastrement <= 2 & as.integer(cas$canal) == 1)
-res_pub <- sum(cas$encastrement == 3 & as.integer(cas$canal) == 2)
-ass_n <- sum(as.integer(cas$type_outil) == 1); ass_calc <- sum(cas$indice_calcul[as.integer(cas$type_outil) == 1])
-gen_n <- sum(as.integer(cas$type_outil) == 2); gen_imit <- sum(cas$indice_imitation[as.integer(cas$type_outil) == 2])
-```
-
-```{r outils-litterature, include = FALSE}
-```
-
-```{r factiva, include = FALSE}
-```
-
-```{r calculs-factiva, include = FALSE}
-art_q <- as.vector(tapply(factiva$articles, factiva$requete, sum))  # articles par requête : Q1, Q2, Q3
-titres_q1 <- readr::parse_number(stringr::str_extract(outils$remarque[outils$outil == "Factiva (Dow Jones)"], "\\d+ titres"))
-```
-
-```{r frise, include = FALSE}
-```
-
-```{r h1, include = FALSE}
-```
-
-```{r h2, include = FALSE}
-```
-
-```{r h3, include = FALSE}
-```
-
-```{r outils-ia, include = FALSE}
-```
-
-```{r tableau-cas, include = FALSE}
-```
-
-<div class="resume">
-<span class="resume-titre">Résumé</span>
-
-Ce projet étudie l'usage de l'intelligence artificielle (IA) générative par des acteurs de la violence politique entre 2022 et 2026. Je me demande si cet usage change selon le lien de l'acteur avec une organisation, et s'il relève plutôt du calcul ou de l'imitation. J'ai repéré des cas dans Factiva, je les ai vérifiés dans des sources spécialisées, puis j'ai analysé une base de `r n_cas` cas avec R. Les acteurs isolés se servent surtout de l'IA pour préparer une attaque, alors que les réseaux de partisans s'en servent pour leur propagande, en imitant ce qui circule dans leur milieu. Avec le temps, la préparation d'attaques devient l'usage principal. Ces résultats restent fragiles, car les deux types d'acteurs ne sont pas connus par les mêmes sources.
+```{=html}
+<nav class="parcours" aria-label="Le cycle de recherche et les quatre étapes du travail">
+<div class="cycle">
+<p class="etape e1"><a href="#etape1"><b>Étape&nbsp;1</b> · Question de recherche et hypothèse</a><span class="outils">OpenAlex, Semantic Scholar, BibTeX</span></p>
+<p class="etape e2"><a href="#etape2"><b>Étape&nbsp;2</b> · Collecte de données</a><span class="outils">Factiva</span></p>
+<p class="etape e3"><a href="#etape3"><b>Étape&nbsp;3</b> · Analyse et visualisation des données</a><span class="outils">R (dplyr, ggplot2, plotly)</span></p>
+<p class="etape e4"><a href="#etape4"><b>Étape&nbsp;4</b> · Discussion</a><span class="outils">R Markdown, GitHub Pages</span></p>
+<span class="accolade" aria-hidden="true"></span>
+<ol class="stades">
+<li><a href="#question">Question</a></li>
+<li><a href="#litterature">Théorie</a></li>
+<li><a href="#hypotheses">Hypothèses</a></li>
+<li><a href="#etape2">Méthodologie</a></li>
+<li><a href="#etape3">Résultats</a></li>
+<li><a href="#reponse">Conclusion</a></li>
+</ol>
+<p class="contribution"><a href="#contribution">Contribution</a></p>
 </div>
+<p class="legende-cycle">Le cycle de recherche hypothético-déductif. Chaque case mène à la section correspondante.</p>
+</nav>
+```
 
-La page suit les quatre étapes du cycle de recherche vu en classe. Pour chacune, j'indique les outils utilisés et la manière dont je m'en suis servi :
+# Question de recherche et hypothèse {#etape1}
 
-1. [Question de recherche et hypothèses](#etape1) : OpenAlex, Semantic Scholar et littérature grise ;
-2. [Collecte de données](#etape2) : Factiva, comparé à Eureka, puis vérification des cas dans des sources détaillées ;
-3. [Analyse et visualisation des données](#etape3) : R (`dplyr`, `ggplot2`, `plotly`, `DT`) et R Markdown ;
-4. [Discussion](#etape4) : résultats, limites et choix des outils.
+::: {.outils-etape}
+[Outils]{.intertitre}
 
-# Question de recherche et hypothèses {#etape1}
+- **Factiva** [suivre l'actualité]{.role}
+- **OpenAlex** et **Semantic Scholar** [chercher les publications]{.role}
+- **BibTeX** [gérer les références (fichier [`references.bib`](references.bib))]{.role}
+:::
 
-## La question
+## Question {#question}
 
-Depuis la sortie de ChatGPT, le 30 novembre 2022, les outils d'IA générative sont à la portée de tous, y compris des personnes qui préparent des attentats ou diffusent une propagande violente. Plusieurs rapports montrent que des groupes terroristes et des individus s'en servent déjà [@tat2023; @renard2026]. On sait moins si tous ces acteurs s'en servent de la même façon.
+Depuis la sortie de ChatGPT, le 30 novembre 2022, les outils d'IA générative sont à la portée de tous, y compris des personnes qui préparent des attentats ou diffusent une propagande violente. Ce sujet m'intéresse depuis mon baccalauréat en science politique : j'avais alors commencé à y travailler dans un projet de recherche. En suivant l'actualité dans Factiva, j'ai vu ces affaires se multiplier, et plusieurs rapports confirment que des groupes terroristes et des individus se servent déjà de ces outils [@tat2023; @renard2026].
 
-> **Question de recherche.** Entre 2022 et 2026, l'usage de l'IA générative par les acteurs de la violence politique varie-t-il selon leur lien avec une organisation, et relève-t-il plutôt du calcul ou de l'imitation ?
+::: {.question}
+[Question de recherche]{.intertitre}
 
-Je compare trois types d'acteurs :
+Entre 2022 et 2026, l'usage de l'IA générative par les acteurs de la violence politique varie-t-il selon leur lien avec une organisation, et relève-t-il plutôt du calcul ou de l'imitation ?
+:::
 
-- les **acteurs isolés**, qui agissent seuls ou en petite cellule de deux à cinq personnes, sans organisation derrière eux [@schuurman2019]. Par exemple, l'auteur de l'explosion d'un Cybertruck devant un hôtel de Las Vegas ;
-- les **réseaux de partisans**, c'est-à-dire des sympathisants qui produisent et diffusent des contenus en ligne de leur propre initiative, sans recevoir d'ordres. Par exemple, des partisans de l'État islamique (EI) qui diffusent de faux bulletins de nouvelles présentés par des avatars ;
-- les **organisations armées**, soit le groupe lui-même, avec sa hiérarchie, ou une cellule qu'il dirige. Par exemple, l'EI au Khorassan ou Boko Haram.
+## Définitions {#definitions}
 
-Ce qui distingue les deux derniers types, c'est la chaîne de commandement : le partisan agit de lui-même, alors que le membre d'une organisation obéit à des ordres.
+L'UNESCO définit l'*IA générative* comme « une technologie d'intelligence artificielle (IA) qui génère automatiquement du contenu » à partir d'une simple demande écrite en langage courant [@miao2024, p. 8]. J'y range les assistants conversationnels comme ChatGPT, mais aussi les générateurs d'images et les outils de clonage vocal.
 
-## Recherche documentaire : les outils utilisés
+Pour la *violence politique*, je retiens la définition opératoire de @nieburg1969 [p. 13], que @braud1993 [paragr. 2] reprend et traduit : des « actes de désorganisation, destruction, blessures » qui prennent un sens politique par leur but, leurs cibles ou leurs effets, quel que soit leur auteur. Cette définition englobe aussi la violence des États, mais je m'en tiens aux individus et aux groupes non étatiques : les *acteurs de la violence politique* sont ceux qui préparent, commettent ou encouragent ces actes. J'y ajoute les projets de tuerie de masse, car @capellan2015 ne trouve guère de différence de profil entre les tireurs de masse qui se réclament d'une idéologie et les autres.
 
-Pour la revue de littérature, j'ai soumis la même requête à deux outils de recherche bibliographique. Elle croise l'IA générative (*generative AI*, *ChatGPT*, *large language model*, *chatbot*) et le terrorisme ou l'extrémisme, dans les publications de 2023 à 2026. Le tableau 1 compare les résultats.
+Je distingue trois types d'acteurs selon leur lien avec une organisation. Les *acteurs isolés* agissent seuls ou en petite cellule de deux à cinq personnes, sans organisation derrière eux [@schuurman2019]. Les *communautés en ligne* rassemblent des sympathisants d'une organisation ou d'un mouvement qui n'en sont pas membres : sur Telegram, TikTok ou des sites de propagande, ils produisent et diffusent des contenus de leur propre initiative, sans recevoir d'ordres. Les *organisations armées* désignent le groupe lui-même, avec sa hiérarchie, ou une cellule qu'il dirige, comme l'État islamique (EI) ou Boko Haram.
 
-```{r tableau-outils-litterature}
+Enfin, je compare deux mécanismes d'adoption de l'IA, tirés de la littérature présentée dans la section suivante. Il y a *calcul rationnel*, ou simplement calcul, quand l'acteur se sert de l'IA comme d'un outil, pour obtenir ce qui lui manque ou pour aller plus vite. Il y a *imitation* quand il s'en sert parce que d'autres le font : il reprend un format, suit un guide ou copie un modèle.
+
+## Théorie : revue de la littérature {#litterature}
+
+J'ai fait la même recherche dans OpenAlex et Semantic Scholar, deux bases de publications scientifiques gratuites : les textes de 2023 à 2026 qui associent l'IA générative (*generative AI*, *ChatGPT*, *large language model*, *chatbot*) au terrorisme ou à l'extrémisme dans leur titre ou leur résumé. Dans les deux outils, la recherche tient dans une adresse web que n'importe qui peut relancer (annexe C). Le tableau 1 compare les résultats : OpenAlex [@priem2022] trouve deux fois plus de publications que Semantic Scholar [@kinney2023], et je l'ai donc retenu. Il montre aussi un sujet en pleine croissance : `r pub_2023` publications en 2023, `r pub_2026` en 2026 (jusqu'au 30 novembre). Comme une bonne partie des travaux paraît hors des revues scientifiques, j'ai complété avec les rapports du *Global Network on Extremism and Technology*, de l'*International Centre for Counter-Terrorism*, du *CTC Sentinel* et de *Tech Against Terrorism*. J'ai rassemblé toutes les références dans un fichier BibTeX, que R Markdown utilise pour les citations et la bibliographie.
+
+```{r tableau-1}
 outils |>
   filter(etape == "Revue de littérature") |>
-  select(Outil = outil, `Champ interrogé` = champ_recherche, `Résultats` = resultats, Remarque = remarque) |>
+  select(Outil = outil, `Où les mots sont cherchés` = champ_recherche, `Résultats` = resultats) |>
   knitr::kable(caption = "Tableau 1. La même requête dans deux outils de recherche bibliographique")
 ```
 
-- **OpenAlex.** J'ai interrogé son interface de programmation (API) avec une adresse web qui contient la requête et qui regroupe les résultats par année (`group_by=publication_year`). L'outil trouve `r outils$resultats[outils$outil == "OpenAlex (API)"]` publications.
-- **Semantic Scholar.** J'ai utilisé sa recherche par API (`search/bulk`) avec la même requête. Il trouve `r outils$resultats[outils$outil == "Semantic Scholar (API bulk)"]` publications.
+Les travaux décrivent une appropriation en trois temps. En 2022 et 2023, les groupes testent surtout des générateurs d'images, et leur usage reste limité [@tat2023] ; les chercheurs mesurent alors surtout ce que les outils pourraient fournir [@weimann2024]. En 2024, la propagande s'industrialise, avec de faux bulletins présentés par des avatars [@borgonovo2024] et des voix de synthèse ou des traductions produites en série [@bolpagni2025; @criezis2024], chez Al-Qaïda comme chez l'EI [@siegel2024; @nelu2024]. En 2025 et 2026, l'IA sert de plus en plus à préparer des attaques. @renard2026 recensent 12 affaires terroristes, en Europe et en Amérique du Nord, dans lesquelles les auteurs se sont servis d'un agent conversationnel comme ChatGPT : six attentats commis et six projets déjoués. Onze de ces affaires datent de 2025 ou de 2026. Les chercheurs ne s'entendent toutefois pas sur la gravité du phénomène : pour @renard2026, l'IA renforce la menace sans la transformer, alors que @glazzard2026 jugent la plupart des usages peu coûteux et peu efficaces.
 
-J'ai retenu OpenAlex comme outil principal [@priem2022]. Il trouve deux fois plus de publications que Semantic Scholar [@kinney2023], et n'importe qui peut relancer sa requête, puisqu'elle tient dans une adresse web (annexe C). J'ai enregistré le nombre de publications par année dans un fichier CSV, puis je l'ai représenté dans R avec `ggplot2` (figure 1). Ce nombre double à peu près chaque année : le champ est récent et se développe vite.
+Deux cadres théoriques peuvent expliquer pourquoi un acteur adopte l'IA. Selon le premier, celui du calcul rationnel, la violence terroriste est un choix stratégique [@crenshaw1981] : un groupe adopte une innovation quand il en a les moyens et qu'elle lui est utile [@horowitz2010], et les technologies ouvertes donnent à des individus des capacités autrefois réservées aux organisations [@cronin2020], d'autant que les acteurs isolés apprennent déjà beaucoup en ligne [@gill2014; @gill2017]. Selon le second, celui de l'imitation, la violence se diffuse par contagion [@midlarsky1980; @towers2015], par la recherche de célébrité [@lankford2016; @kupper2022] et par l'apprentissage social au sein d'un milieu [@akers1998]. Appliqués à l'IA, ces deux cadres donnent les deux mécanismes définis plus haut.
 
-```{r fig-openalex, fig.cap = "Figure 1. Publications par année associant IA générative et terrorisme ou extrémisme (données : API d'OpenAlex ; graphique : R, ggplot2)", fig.height = 4.4, fig.width = 9}
-fig_openalex
-```
 
-Comme le sujet est récent, une bonne partie des travaux paraît hors des revues scientifiques. J'ai donc complété la recherche avec les rapports de centres spécialisés : le *Global Network on Extremism and Technology* (GNET), l'*International Centre for Counter-Terrorism* (ICCT), le *CTC Sentinel* et *Tech Against Terrorism*. Toutes les références sont rassemblées dans un fichier BibTeX (`references.bib`), que R Markdown utilise pour mettre en forme les citations et la bibliographie.
+Ces travaux décrivent bien les usages, mais je n'ai pas trouvé d'étude qui compare systématiquement les types d'acteurs : les bases existantes portent soit sur la propagande, soit sur les complots.
 
-## Ce que dit la littérature
+## Hypothèses {#hypotheses}
 
-Les travaux décrivent une appropriation en trois temps. En 2022 et 2023, les groupes testent surtout des générateurs d'images. *Tech Against Terrorism* archive alors plus de 5 000 contenus produits avec l'IA par des acteurs terroristes ou extrémistes, mais juge leur usage encore limité [@tat2023]. Les chercheurs mesurent surtout ce que les outils pourraient fournir : en testant cinq plateformes, @weimann2024 obtiennent une réponse utilisable à près de la moitié de leurs requêtes.
+J'en tire trois hypothèses, que je vérifie dans les étapes suivantes.
 
-En 2024, la propagande s'industrialise, avec de faux bulletins présentés par des avatars [@borgonovo2024] et des voix de synthèse ou des traductions produites en série [@bolpagni2025; @criezis2024]. Al-Qaïda comme l'EI utilisent ces formats [@siegel2024; @nelu2024].
-
-En 2025 et 2026, l'IA sert de plus en plus à préparer des attaques : 11 des 12 complots recensés par @renard2026 en Europe et en Amérique du Nord datent de ces deux années. Des combattants de Boko Haram s'en servent pour leurs explosifs [@juelich2026], une cellule au Yémen pour un logiciel de guidage de missiles [@anthropic2026], et un projet d'empoisonnement à la ricine déjoué en Inde passait par ChatGPT [@casper2026].
-
-Les auteurs ne s'entendent pas pour autant sur la gravité du phénomène. Pour @renard2026, l'IA renforce la menace sans la transformer. Pour @glazzard2026, la plupart des usages restent peu coûteux et peu efficaces, et @wells2025 trouve l'adoption plus lente que ne le craignaient les gouvernements.
-
-Deux cadres théoriques peuvent expliquer pourquoi un acteur adopte l'IA. Le premier est celui du **calcul**. La violence terroriste y est vue comme un choix stratégique [@crenshaw1981], et un groupe adopte une innovation quand il en a les moyens et qu'elle lui est utile [@horowitz2010]. Les technologies ouvertes donnent aussi à des individus des capacités autrefois réservées aux organisations [@cronin2020], et les acteurs isolés apprennent déjà beaucoup en ligne [@gill2014; @gill2017].
-
-Le second cadre est celui de l'**imitation** : la violence se diffuse par contagion [@midlarsky1980; @towers2015], par la recherche de célébrité [@lankford2016; @kupper2022] et par l'apprentissage social au sein d'un milieu [@akers1998].
-
-<div class="lexique">
-<div class="lexique-col calcul">
-<span class="lexique-titre">Calcul</span>
-
-L'acteur utilise l'IA comme un **outil**, pour obtenir ce qui lui manque ou pour aller plus vite.
-
-*Exemple :* avant l'explosion du Cybertruck à Las Vegas, en janvier 2025, Matthew Livelsberger interroge ChatGPT sur l'explosif et sur l'achat des composants.
-</div>
-<div class="lexique-col imitation">
-<span class="lexique-titre">Imitation</span>
-
-L'acteur utilise l'IA **parce que d'autres le font** : il reprend un format, suit un guide ou copie un modèle.
-
-*Exemple :* en 2024, des créateurs néonazis diffusent tous le même type de vidéo, des discours d'Hitler doublés en anglais avec une voix clonée.
-</div>
-</div>
-
-Ces travaux décrivent bien les usages, mais je n'ai pas trouvé d'étude qui compare systématiquement les types d'acteurs : les bases existantes portent soit sur la propagande, soit sur les complots. C'est ce que ce projet tente de faire.
-
-## Hypothèses
-
-<div class="hypothese">
-**H1 (calcul).** L'IA compense l'absence d'organisation : les acteurs isolés s'en servent surtout pour préparer une attaque.\
-*Prédiction :* la part des cas liés à la préparation d'une attaque est plus élevée chez les acteurs isolés que chez les réseaux et les organisations.
-
-**H2 (imitation).** L'usage de l'IA se diffuse par imitation dans les milieux où les échanges entre pairs sont nombreux.\
-*Prédiction :* les signes d'imitation sont plus fréquents dans les réseaux de partisans que chez les acteurs isolés.
-
-**H3 (trajectoire).** L'IA passe d'un usage expérimental à un usage opérationnel.\
-*Prédiction :* la part des cas liés à la préparation d'une attaque augmente de 2022-2023 à 2025-2026.
-
-**Hypothèse nulle.** Il n'y a de différence systématique ni entre les types d'acteurs ni dans le temps.
-</div>
-
-J'ai fixé ces hypothèses et les règles de codage dans un protocole écrit avant de coder les cas (annexe C).
+::: {.hypotheses}
+- [H1]{.h} **Calcul rationnel.** L'IA compense l'absence d'organisation : les acteurs isolés s'en servent plus souvent que les autres pour préparer une attaque.
+- [H2]{.h} **Imitation.** L'usage de l'IA se diffuse par imitation là où les échanges entre pairs sont nombreux : les signes d'imitation sont plus fréquents dans les communautés en ligne que chez les acteurs isolés.
+- [H3]{.h} **Passage à l'opérationnel.** L'IA passe d'un usage expérimental à un usage opérationnel : la part des cas de préparation d'attaque augmente entre 2022 et 2026.
+:::
 
 # Collecte de données {#etape2}
 
-Comme aucune base existante ne couvre à la fois la propagande et les complots, j'ai construit la mienne à partir de la presse, puis j'ai vérifié chaque cas dans des sources plus détaillées.
+::: {.outils-etape}
+[Outils]{.intertitre}
 
-## L'outil de collecte : Factiva
+- **Factiva**, comparé à **Eureka** [repérer les cas dans la presse]{.role}
+- **AI Incidents Monitor** (OCDE), **AI Incident Database**, documents judiciaires [vérifier chaque cas]{.role}
+- **Un fichier CSV** [coder les cas]{.role}
+:::
 
-J'ai d'abord comparé les deux bases de presse offertes par la Bibliothèque de l'Université Laval, Factiva et Eureka, avec une requête équivalente sur le titre et le premier paragraphe des articles (tableau 2).
+## L'outil choisi : Factiva {#factiva}
 
-```{r tableau-outils-presse}
+Comme aucune base existante ne couvre à la fois la propagande et les complots, j'ai construit la mienne à partir de la presse. J'ai d'abord comparé les deux bases de presse offertes par la Bibliothèque de l'Université Laval, Factiva et Eureka, avec la même requête, qui réunit les thèmes de mes trois requêtes (tableau 3), cherchée dans le titre et le début des articles, sans filtre de langue. Pour comparer des sources équivalentes, j'ai compté dans les deux les journaux, les magazines et les fils de presse (tableau 2) : Factiva trouve environ `r ratio_factiva` fois plus d'articles qu'Eureka, dont la couverture est surtout francophone. Eureka affiche plus de résultats si l'on garde les sites web qu'il référence, mais ces sites n'y apparaissent en masse qu'à partir de 2025. Comme les cas se produisent partout dans le monde, j'ai retenu Factiva, dont la couverture internationale est plus large.
+
+```{r tableau-2}
 outils |>
   filter(etape == "Collecte de données") |>
-  select(Outil = outil, `Accès` = acces, `Champ interrogé` = champ_recherche, `Résultats` = resultats, Remarque = remarque) |>
-  knitr::kable(caption = "Tableau 2. Factiva et Eureka : la même requête, du 30 novembre 2022 au 30 novembre 2026")
+  select(Outil = outil, `Accès` = acces, `Où les mots sont cherchés` = champ_recherche, `Résultats` = resultats) |>
+  knitr::kable(caption = "Tableau 2. Factiva et Eureka : la même requête que la figure 1, sans filtre de langue, dans les journaux, les magazines et les fils de presse, jusqu'au 30 novembre 2026")
 ```
 
-Factiva donne environ `r round(outils$resultats[outils$outil == "Factiva (Dow Jones)"] / outils$resultats[outils$outil == "Eureka (Cision)"])` fois plus de résultats qu'Eureka, dont la couverture est surtout francophone. Comme les cas se produisent partout dans le monde, j'ai retenu Factiva.
+J'y ai lancé trois requêtes sur la période du 30 novembre 2022 au 30 novembre 2026. Chacune associe l'IA générative à un thème (tableau 3). Cette fois, je me suis limité aux articles en anglais et en français, les deux langues que je lis couramment. Pour garder des articles centrés sur le sujet, j'ai cherché les mots seulement dans le titre et le début de l'article (le code `hlp` de Factiva). Comme un même article peut répondre à plusieurs requêtes, les nombres du tableau 3 ne s'additionnent pas. Pour trier les articles, j'ai activé l'option qui regroupe ceux qui sont presque identiques, comme une même dépêche reprise par plusieurs journaux.
 
-J'y ai lancé trois requêtes, en anglais et en français, du 30 novembre 2022 au 30 novembre 2026. Chacune croise l'IA générative avec un thème : le terrorisme et l'extrémisme en général (Q1), les organisations terroristes (Q2), puis les acteurs isolés et les tueries (Q3). J'ai limité la recherche au titre et au premier paragraphe (champ `hlp`) pour garder des articles centrés sur le sujet, et j'ai regroupé les doublons « similaires ».
+| Requête | Thème associé à l'IA générative | Articles trouvés |
+|:---|:-------|---:|
+| Q1 | Terrorisme et extrémisme en général | `r articles_q$articles[1]` |
+| Q2 | Organisations terroristes | `r articles_q$articles[2]` |
+| Q3 | Acteurs isolés et tueries | `r articles_q$articles[3]` |
+
+Table: Tableau 3. Les trois requêtes lancées dans Factiva, du 30 novembre 2022 au 30 novembre 2026
 
 ```
 IA     = hlp=(ChatGPT or chatbot* or "generative AI" or "generative artificial intelligence"
@@ -226,252 +162,189 @@ Q3     = IA and hlp=("lone wolf" or "lone actor*" or "mass shooting*" or "school
 filtre = (la=en or la=fr), du 30/11/2022 au 30/11/2026
 ```
 
-Le graphique de répartition par date de Factiva donne le nombre d'articles par année pour chaque requête. Je l'ai reproduit dans R avec `ggplot2` (figure 2). Les articles sur le terrorisme et sur les organisations augmentent régulièrement. Ceux sur les acteurs isolés restent rares jusqu'en 2025, puis bondissent en 2026, surtout à cause des poursuites contre OpenAI après les fusillades de Florida State University et de Tumbler Ridge.
+Avec la même requête que le tableau 2, les deux bases montrent un phénomène en essor, du moins dans la presse : le nombre d'articles augmente en 2025 et bondit en 2026, alors que cette année n'est comptée que jusqu'au 30 novembre (figure 1).
 
-```{r fig-factiva, fig.cap = "Figure 2. Articles de presse par année, selon la requête (données : Factiva ; graphique : R, ggplot2)", fig.height = 4.8, fig.width = 9}
-fig_factiva
+```{r figure-1, fig.cap = "Figure 1. Articles par année, avec une requête qui réunit les thèmes des requêtes Q1 à Q3, sans filtre de langue, dans les journaux, les magazines et les fils de presse ; 2026 s'arrête au 30 novembre (données : Factiva et Eureka ; graphique : R, ggplot2)"}
+fig_articles
 ```
 
-## De l'article à la base de cas
+## De l'article à la base de cas {#base}
 
-Factiva m'a servi à repérer les cas. Je les ai ensuite vérifiés et codés en cinq étapes :
+Comme lire tous ces articles un par un aurait pris trop de temps, je me suis fait aider par Claude, un assistant d'IA, pour trier les articles et repérer les cas possibles, puis pour trouver une source plus détaillée sur chacun : un document judiciaire, un rapport d'une entreprise d'IA, une étude d'un centre de recherche ou une fiche de l'*AI Incidents Monitor* de l'OCDE ou de l'*AI Incident Database* [@mcgregor2021]. J'ai ensuite vérifié chaque cas retenu dans sa source. Un cas est un acteur associé à un usage documenté de l'IA générative. Je le retiens si cet usage est lié à une activité violente ou extrémiste et a eu lieu entre le 30 novembre 2022 et le 30 novembre 2026. J'exclus les États, les canulars, les tests faits par des chercheurs et les violences sans dimension idéologique ni projet de tuerie de masse.
 
-1. lancer les trois requêtes dans Factiva (`r art_q[1]`, `r art_q[2]` et `r art_q[3]` articles) ;
-2. lire les titres et les premiers paragraphes (`r titres_q1` titres différents pour Q1, une fois les doublons regroupés) ;
-3. vérifier chaque cas possible dans le texte complet et dans au moins une source détaillée : document judiciaire ou policier, rapport ou signalement d'une entreprise d'IA, étude d'un centre de recherche, annexe de @renard2026, fiche de l'*AI Incidents Monitor* de l'OCDE ou de l'*AI Incident Database* [@mcgregor2021] ;
-4. appliquer les critères d'inclusion ;
-5. coder chaque cas retenu dans un fichier CSV, une ligne par cas.
+## Grille de codage {#grille}
 
-Un cas est un acteur (individu, cellule, réseau ou organisation) associé à un usage documenté de l'IA générative. Je retiens un cas si l'usage est lié à une activité violente ou extrémiste et s'il a eu lieu entre le 30 novembre 2022 et le 30 novembre 2026. J'exclus les États, les canulars, les tests réalisés par des chercheurs et les violences sans dimension idéologique ni projet de tuerie de masse.
-
-## Grille de codage
-
-Le tableau 3 présente les principales variables codées pour chaque cas. La base contient aussi la date, le pays, l'idéologie, une courte description et deux sources par cas.
+Chaque cas retenu occupe une ligne d'un fichier CSV, codée selon la grille du tableau 4. J'ai écrit cette grille à partir des hypothèses, avant de coder les cas.
 
 | Variable | Ce qu'elle indique | Catégories |
-|:--|:--|:--|
-| Type d'acteur | Le lien de l'acteur avec une organisation | acteur isolé, cellule autonome (deux à cinq personnes), réseau de partisans, organisation armée |
+|:---|:------|:----------|
+| Type d'acteur | Le lien de l'acteur avec une organisation | acteur isolé, cellule autonome (deux à cinq personnes), communauté en ligne, organisation armée |
 | Usage | Ce à quoi sert l'IA (plusieurs usages possibles) | préparation d'une attaque, propagande, recrutement, justification ou manifeste |
-| Mécanisme | Pourquoi l'acteur se sert de l'IA | calcul, imitation, mixte, indéterminé |
+| Mécanisme | Pourquoi l'acteur se sert de l'IA, d'après les sources | calcul rationnel, imitation, mixte (les deux), indéterminé |
 | Outil | L'outil d'IA utilisé | par exemple ChatGPT, Claude, Grok, générateur d'images, clonage vocal |
 | Canal | La façon dont l'usage est devenu public | enquête, signalement ou rapport d'une entreprise d'IA, veille de chercheurs, presse |
 | Fiabilité | La solidité des sources | élevée, moyenne, faible |
 
-Table: Tableau 3. Grille de codage
+Table: Tableau 4. Grille de codage
 
-Le mécanisme est codé seulement à partir d'indices explicites dans les sources :
+## La base obtenue {#base-obtenue}
 
-- **indices de calcul** : C1, l'IA comble une lacune de compétence ; C2, elle s'ajoute à une capacité existante ; C3, elle fait gagner en efficacité ou permet de contourner des garde-fous ; C4, elle sert à optimiser l'attaque (cible, moment, létalité) ;
-- **indices d'imitation** : I1, reprise d'un format déjà utilisé dans le milieu ; I2, guide ou formation qui circule entre pairs ; I3, référence à un prédécesseur ; I4, tendance collective documentée.
-
-Un cas qui présente les deux types d'indices est codé « mixte », un cas sans indice « indéterminé ».
-
-## La base obtenue
-
-La base compte `r n_cas` cas, entre `r premier` et `r dernier`, dans `r n_pays` pays et en ligne : `r eff[1]` acteurs isolés, `r eff[2]` petites cellules, `r eff[3]` réseaux de partisans et `r eff[4]` organisations armées. Les cas sont rares en 2022-2023 (`r per_n[1]`), plus nombreux en 2024 (`r per_n[2]`) et surtout en 2025-2026 (`r per_n[3]`). La base complète est présentée en annexe A sous forme de tableau interactif, et elle se télécharge en CSV : [cas_ia_violence_politique.csv](data/cas_ia_violence_politique.csv).
+La base compte `r n_cas` cas, entre `r premier` et `r dernier`, dans `r n_pays` pays et en ligne : `r eff[1]` acteurs isolés, `r eff[2]` petites cellules, `r eff[3]` communautés en ligne et `r eff[4]` organisations armées. Les cas sont rares en 2022-2023 (`r par_periode$n[1]`), plus nombreux en 2024 (`r par_periode$n[2]`) et surtout en 2025-2026 (`r par_periode$n[3]`). La base complète est présentée en annexe A, et elle se télécharge en CSV : [cas_ia_violence_politique.csv](data/cas_ia_violence_politique.csv).
 
 # Analyse et visualisation des données {#etape3}
 
-## Les outils d'analyse
+::: {.outils-etape}
+[Outils]{.intertitre}
 
-J'ai fait toute l'analyse dans R. Le tableau 4 résume le rôle de chaque outil.
+- **R** et **Positron** [écrire et lancer l'analyse]{.role}
+- **dplyr**, **ggplot2**, **plotly**, **DT** [préparer et montrer les données]{.role}
+- **Test exact de Fisher** [vérifier les écarts]{.role}
+- **Claude** (assistant d'IA) [aider pour le code, la mise en page et la traduction]{.role}
+:::
+
+## L'outil choisi : R {#outils-analyse}
+
+J'ai fait l'analyse dans R, avec l'éditeur Positron. Tout le code se trouve dans un seul script, `code/analyse.R` (annexe B), que le fichier R Markdown exécute au moment de produire la page et qui enregistre les figures dans le dossier `images`. Le tableau 5 résume le rôle de chaque paquet.
 
 | Outil | Ce que j'en ai fait |
 |:---|:-----|
-| R (`readr`, `dplyr`, `tidyr`, `stringr`, `forcats`) | Lire le fichier CSV, préparer les variables et compter les cas |
-| Tests de R (`fisher.test`, `prop.trend.test`, `glm`) | Tester les hypothèses |
-| `ggplot2` | Faire les figures 1, 2 et 4 à 7 |
-| `plotly` | Rendre la frise de la figure 3 interactive |
-| `DT` | Afficher la base de cas sous forme de tableau interactif (annexe A) |
-| R Markdown et `knitr` | Écrire cette page avec le code et ses résultats, puis la rendre en HTML |
-| GitHub Pages | Publier la page sur mon site |
+| `readr`, `dplyr`, `tidyr` | Lire les fichiers CSV, préparer les variables et compter les cas |
+| `table` et `fisher.test` (fonctions de base de R) | Croiser deux variables et tester l'écart entre les groupes |
+| `ggplot2` | Faire les figures 1 à 5 |
+| `plotly` et `stringr` | Rendre la frise de la figure 2 interactive : le cas s'affiche au survol et un clic ouvre sa source |
+| `DT` | Afficher la base de cas sous forme de tableau interactif (annexe A) |
 
-Table: Tableau 4. Les outils d'analyse et leur rôle
+Table: Tableau 5. Les outils d'analyse et leur rôle
 
-Comme la base est petite, j'utilise le test exact de Fisher pour comparer deux groupes, plutôt que le test du khi carré, et le test de tendance de Cochran-Armitage pour les catégories ordonnées (niveaux d'organisation, périodes). Dans les figures, je regroupe les acteurs isolés et les petites cellules, qui ne comptent que `r eff[2]` cas. Les couleurs sont les mêmes partout : le rose représente le côté du calcul, le bleu celui de l'imitation. Le code complet est dans `code/analyse.R` et en annexe B, et tous les chiffres tirés des données sont calculés par ce code.
+::: {.info}
+[Le test exact de Fisher]{.info-titre}
 
-## Vue d'ensemble des données
+Il vérifie si l'écart entre deux groupes peut venir du hasard, et il convient aux petites bases comme la mienne. Une valeur *p* inférieure à 0,05 indique un écart probablement pas dû au hasard ; avec moins de 50 cas, je la lis comme une indication, pas comme une preuve.
+:::
 
-```{r affiche-frise, fig.height = 4.6}
+Le code lit d'abord la base de cas, puis crée les variables à partir des colonnes codées : par exemple, un cas compte comme une préparation d'attaque quand la colonne `u_operationnel` vaut 1. Pour chaque hypothèse, il croise ensuite deux variables, calcule les pourcentages, teste l'écart et dessine la figure.
+
+## Vérification du code {#verification}
+
+J'ai utilisé Claude, un assistant d'IA, pour ce qui aurait été très long ou répétitif à faire à la main : écrire et corriger le code, trier les articles de presse, mettre en page le site et produire la version anglaise. J'ai vérifié tout ce qu'il a produit. Pour le code, je l'ai exécuté ligne par ligne dans Positron en regardant le résultat de chaque étape. J'ai aussi vérifié un résultat à la main : en filtrant le fichier CSV dans un tableur, je retrouve les mêmes nombres que le code, soit `r n_iso` cas d'acteurs isolés, dont `r k_iso` qui préparent une attaque.
+
+## Vue d'ensemble {#vue-ensemble}
+
+::: {.mode-emploi}
+**Figure interactive.** Passez la souris sur un point pour voir le cas, puis **cliquez sur le point pour ouvrir sa source** dans un nouvel onglet (rapport, article de presse ou document officiel).
+:::
+
+```{r figure-2, fig.height = 3.2}
 frise_interactive
 ```
 
-<p class="caption">Figure 3. Les `r n_cas` cas de la base dans le temps, selon le type d'acteur et l'usage de l'IA (données : base de cas ; graphique : R, ggplot2 et plotly). Passez la souris sur un point pour lire la description du cas.</p>
+<p class="caption legende-frise">Figure 2. Chaque point est un cas, placé selon sa date et le type d'acteur ; quand un cas a les deux usages, la préparation d'une attaque l'emporte pour la couleur (données : base de cas ; graphique : R, ggplot2 et plotly)</p>
 
-La figure 3 place chaque cas dans le temps. Elle montre déjà la tendance générale : la propagande domine en 2023 et en 2024, surtout dans les réseaux de partisans, puis la préparation d'attaques se multiplie à partir de 2025.
+La figure 2 montre une tendance nette : jusqu'en 2024, l'IA sert surtout à la propagande, dans les communautés en ligne ; à partir de 2025, elle sert de plus en plus à préparer des attaques, surtout chez les acteurs isolés. Chaque point est toutefois un cas rendu public : la figure montre ce que la presse et les chercheurs ont repéré, pas l'ensemble des usages réels.
 
-## H1 : le calcul selon les ressources
+## H1 : le calcul selon les ressources {#hyp1}
 
-Selon H1, les acteurs isolés devraient se servir plus souvent de l'IA pour préparer une attaque, puisqu'ils n'ont pas d'organisation pour les former ou les équiper.
-
-```{r fig-usages, fig.cap = "Figure 4. À quoi sert l'IA, selon le type d'acteur (données : base de cas ; graphique : R, ggplot2)", fig.height = 4.3, fig.width = 9}
+```{r figure-3, fig.cap = "Figure 3. Part des cas de chaque groupe ; un cas peut compter dans les deux usages (données : base de cas ; graphique : R, ggplot2)"}
 fig_usages
 ```
 
-Les données vont dans ce sens. L'IA sert à préparer une attaque dans `r pc(k_iso, n_iso)` des cas d'acteurs isolés et de petites cellules (`r k_iso` sur `r n_iso`), contre `r pc(k_org, n_org)` des cas de réseaux et d'organisations (`r k_org` sur `r n_org`), un écart statistiquement significatif (tableau 5).
+Les acteurs isolés se servent bien plus souvent de l'IA pour préparer une attaque que les autres acteurs : `r pc(k_iso, n_iso)` de leurs cas, contre `r pc(k_autres, n_autres)`. Selon le test de Fisher, cet écart n'est probablement pas dû au hasard (`r fmt_p(test_h1$p.value)`). Le lien avec l'absence d'organisation n'est toutefois pas simple : les organisations armées, qui ont pourtant des ressources, s'en servent aussi pour préparer des attaques (`r pc(k_org, n_org)` de leurs cas), sans doute pour renforcer des capacités qu'elles ont déjà.
 
-La figure 4 montre toutefois que la relation n'est pas linéaire. La préparation d'attaques est presque absente des réseaux de partisans (`r pc(k_res, n_res)`), qui font surtout de la propagande, mais elle remonte dans les organisations armées (`r pc(k_o4, n_o4)`).
+## H2 : l'imitation dans les communautés en ligne {#hyp2}
 
-Les isolés demandent à l'IA ce qu'une organisation leur aurait appris, comme fabriquer un explosif ou choisir une cible. Les organisations s'en servent plutôt pour renforcer des capacités militaires qu'elles ont déjà, comme le logiciel de guidage d'une cellule au Yémen ou les explosifs de Boko Haram.
-
-## H2 : l'imitation dans les réseaux
-
-Selon H2, les signes d'imitation devraient être plus fréquents dans les réseaux de partisans, où les membres échangent beaucoup entre eux.
-
-```{r fig-mecanismes, fig.cap = "Figure 5. Calcul ou imitation, selon le type d'acteur (données : base de cas ; graphique : R, ggplot2)", fig.height = 4.3, fig.width = 9}
+```{r figure-4, fig.cap = "Figure 4. Chaque cas compte une seule fois, donc chaque barre fait 100 % ; un cas « mixte » montre les deux types de signes (données : base de cas ; graphique : R, ggplot2)"}
 fig_mecanismes
 ```
 
-C'est aussi ce que montrent les données. Les réseaux de partisans sont le seul groupe où l'imitation l'emporte sur le calcul : `r pc(im_res, n_res)` de leurs cas montrent un signe d'imitation (`r im_res` sur `r n_res`), contre `r pc(im_iso, n_iso)` chez les acteurs isolés et les petites cellules (`r im_iso` sur `r n_iso`). L'écart est significatif (tableau 5).
+Les communautés en ligne sont le groupe où l'imitation est la plus fréquente : `r pc(im_com, n_com)` de leurs cas en montrent des signes (imitation seule ou cas mixtes), contre `r pc(im_iso, n_iso)` chez les acteurs isolés. Selon le test de Fisher, cet écart n'est probablement pas dû au hasard (`r fmt_p(test_h2$p.value)`). Calcul et imitation ne s'opposent pas pour autant : certains cas montrent les deux, comme un guide qui circule entre sympathisants et qui les aide aussi à échapper à la surveillance.
 
-Dans ces réseaux, les mêmes formats circulent d'un compte à l'autre, comme des guides sur l'utilisation de l'IA, des bulletins présentés par des avatars ou des discours d'Hitler doublés par une voix clonée. Chez les isolés, les rares signes d'imitation portent sur l'attentat lui-même plutôt que sur l'outil, par exemple un projet qui cite l'auteur de l'attentat de Bondi.
+## H3 : le passage à l'opérationnel {#hyp3}
 
-Les organisations armées se situent plutôt du côté du calcul (`r pc(ca_o4, n_o4)` de leurs cas), avec une part d'imitation (`r pc(im_o4, n_o4)`).
-
-## H3 : une trajectoire vers l'opérationnel
-
-Selon H3, la part des cas liés à la préparation d'une attaque devrait augmenter avec le temps.
-
-```{r fig-periodes, fig.cap = "Figure 6. À quoi sert l'IA, selon la période (données : base de cas ; graphique : R, ggplot2)", fig.height = 3.45, fig.width = 9}
+```{r figure-5, fig.cap = "Figure 5. La période 2025-2026 s'arrête au 30 novembre 2026 (données : base de cas ; graphique : R, ggplot2)"}
 fig_periodes
 ```
 
-La hausse est nette : la préparation d'attaques concerne `r pc(per_k[1], per_n[1])` des cas en 2022-2023, `r pc(per_k[2], per_n[2])` en 2024 et `r pc(per_k[3], per_n[3])` en 2025-2026. Cette tendance est significative et ne vient pas seulement de l'arrivée des acteurs isolés dans la base, puisqu'on la retrouve chez les seuls réseaux et organisations. Une régression logistique qui tient compte du type d'acteur donne le même résultat (tableau 5).
+La part des cas de préparation d'attaque passe de `r pc(par_periode$k[1], par_periode$n[1])` en 2022-2023 à `r pc(par_periode$k[3], par_periode$n[3])` en 2025-2026. Selon le test de Fisher, cette hausse n'est probablement pas due au hasard (`r fmt_p(test_h3$p.value)`). Elle est toutefois à lire avec prudence : la base ne compte que `r par_periode$n[1]` cas en 2022-2023, et les cas récents sont mieux connus, car davantage d'enquêtes ont révélé les conversations des auteurs avec l'IA.
 
-## Résultat complémentaire : les outils d'IA utilisés
+## Synthèse {#synthese}
 
-Cette analyse n'était pas prévue dans le protocole : elle est donc exploratoire. La base indique l'outil utilisé dans chaque cas, ce qui permet de distinguer les assistants conversationnels (ChatGPT, Claude, Grok), qui répondent à des questions, des générateurs d'images, de voix ou de vidéos, qui produisent des contenus.
+Le tableau 6 résume les résultats. Ils vont dans le sens des trois hypothèses, mais aucune n'est démontrée : la base est petite, ses cas ne sont pas tirés au hasard et les acteurs ne sont pas observés de la même façon (voir la discussion).
 
-```{r fig-outils, fig.cap = "Figure 7. Type d'outil d'IA utilisé, selon la période (données : base de cas ; graphique : R, ggplot2)", fig.height = 4.6, fig.width = 9}
-fig_outils
-```
+| Hypothèse | Ce que montrent les données | Test de Fisher | Conclusion |
+|:---|:--------|:---|:---|
+| H1 (calcul rationnel) | Préparation d'une attaque : `r pc(k_iso, n_iso)` des cas d'isolés et de cellules, contre `r pc(k_autres, n_autres)` des autres cas | `r fmt_p(test_h1$p.value)` | Soutenue en partie : les organisations armées préparent aussi des attaques (`r pc(k_org, n_org)` de leurs cas) |
+| H2 (imitation) | Signe d'imitation : `r pc(im_com, n_com)` des cas de communautés en ligne, contre `r pc(im_iso, n_iso)` des cas d'isolés et de cellules | `r fmt_p(test_h2$p.value)` | Compatible avec les données, mais le test laisse de côté les organisations armées, qui montrent aussi des signes d'imitation (`r sum(cas$imitation[cas$encastrement == 4])` cas sur `r n_org`) |
+| H3 (passage à l'opérationnel) | Préparation d'une attaque : `r pc(par_periode$k[1], par_periode$n[1])` → `r pc(par_periode$k[2], par_periode$n[2])` → `r pc(par_periode$k[3], par_periode$n[3])` des cas, de 2022-2023 à 2025-2026 | `r fmt_p(test_h3$p.value)` (avant 2025 contre 2025-2026) | Compatible avec les données, mais une partie de la hausse peut venir de la façon dont les cas deviennent publics |
 
-Les assistants conversationnels prennent la place des générateurs : on les trouve dans `r outil_periode$k[1]` cas sur `r outil_periode$n[1]` en 2022-2023, `r outil_periode$k[2]` sur `r outil_periode$n[2]` en 2024 et `r outil_periode$k[3]` sur `r outil_periode$n[3]` en 2025-2026. L'outil est aussi lié au mécanisme. La plupart des cas qui passent par un assistant montrent du calcul (`r ass_calc` sur `r ass_n`), alors que la plupart des cas qui passent par un générateur montrent de l'imitation (`r gen_imit` sur `r gen_n`). On calcule donc plutôt avec un assistant, et on imite plutôt avec un générateur. Ce résultat devra être confirmé avec d'autres données.
+Table: Tableau 6. Synthèse des résultats
 
-## Synthèse des résultats
-
-Le tableau 5 réunit les tests statistiques. Les trois hypothèses sont soutenues, avec une nuance pour H1, dont la relation a une forme en U, et une réserve pour H3, discutée plus bas.
-
-```{r synthese}
-tibble::tibble(
-  `Hypothèse` = c("H1 (calcul)", "H2 (imitation)", "H3 (trajectoire)", "Outils (exploratoire)"),
-  `Résultat` = c(paste0("Préparation d'une attaque : ", pc(k_iso, n_iso), " des cas d'isolés et de cellules, contre ", pc(k_org, n_org), " des cas de réseaux et d'organisations"),
-                 paste0("Signe d'imitation : ", pc(im_res, n_res), " des cas de réseaux, contre ", pc(im_iso, n_iso), " des cas d'isolés et de cellules"),
-                 paste0("Préparation d'une attaque : ", pc(per_k[1], per_n[1]), " → ", pc(per_k[2], per_n[2]), " → ", pc(per_k[3], per_n[3]), " des cas, de 2022-2023 à 2025-2026"),
-                 paste0("Assistant conversationnel : ", pc(outil_periode$k[1], outil_periode$n[1]), " → ", pc(outil_periode$k[2], outil_periode$n[2]), " → ", pc(outil_periode$k[3], outil_periode$n[3]), " des cas")),
-  `Test statistique` = c(
-    paste0("Fisher : RC\u00a0≈\u00a0", round(1 / test_h1$estimate), " (IC 95\u00a0% : ", virgule(1 / test_h1$conf.int[2]), " à ", round(1 / test_h1$conf.int[1]), "), ", fmt_p(test_h1$p.value),
-           ". Tendance sur les 4 niveaux : ", fmt_p(tendance_h1$p.value)),
-    paste0("Fisher : RC\u00a0=\u00a0", virgule(test_h2$estimate), " (IC 95\u00a0% : ", virgule(test_h2$conf.int[1]), " à ", round(test_h2$conf.int[2]), "), ", fmt_p(test_h2$p.value)),
-    paste0("Cochran-Armitage : ", fmt_p(tendance_h3$p.value), ". Réseaux et organisations seuls : ", fmt_p(tendance_h3_org$p.value),
-           ". Régression logistique : RC\u00a0≈\u00a0", round(rc_periode), " par période, ", fmt_p(p_periode)),
-    paste0("Cochran-Armitage : ", fmt_p(tendance_outil$p.value), ". Réseaux et organisations seuls : ", fmt_p(tendance_outil_org$p.value))),
-  `Conclusion` = c("Soutenue (relation en U)", "Soutenue", "Soutenue, avec réserve", "Tendance nette, à confirmer")
-) |>
-  knitr::kable(caption = "Tableau 5. Synthèse des tests statistiques")
-```
-
-<p class="note-tableau">RC : rapport de cotes. IC : intervalle de confiance. <i>p</i> : probabilité d'observer un écart au moins aussi grand si l'hypothèse nulle était vraie ; sous 0,05, l'écart est jugé significatif.</p>
+::: {.note-tableau}
+La valeur *p* est la probabilité d'obtenir un écart au moins aussi grand par hasard, s'il n'y avait en réalité aucune différence entre les groupes. Comme la base est petite et que ses cas ne sont pas tirés au hasard, une valeur *p* faible indique seulement qu'un écart est peu probable par hasard : elle ne démontre pas l'hypothèse.
+:::
 
 # Discussion {#etape4}
 
-## Réponse à la question
+::: {.outils-etape}
+[Outils]{.intertitre}
 
-L'usage de l'IA relève des deux mécanismes, selon la place de l'acteur. Le calcul domine chez les acteurs isolés et dans les organisations armées, mais pour des raisons différentes : l'acteur isolé demande à l'IA ce qu'une organisation lui aurait appris, alors que l'organisation l'ajoute à un programme d'armement qui existait déjà. L'imitation domine dans les réseaux de partisans, où l'IA sert surtout à produire une propagande qui se copie.
+- **R Markdown** [réunir le texte, le code et les résultats]{.role}
+- **GitHub Pages** [publier la page]{.role}
+:::
 
-Ces résultats vont dans le sens de @cronin2020, pour qui les technologies ouvertes donnent plus de pouvoir aux individus, et de @horowitz2010, pour qui l'adoption d'une innovation dépend des capacités du groupe. Ils nuancent aussi le débat sur la gravité de la menace. La propagande des réseaux est abondante mais peu coûteuse, comme le notent @glazzard2026, alors que les usages opérationnels, moins nombreux, se concentrent chez ceux qui passent à l'acte [@renard2026].
+## Conclusion : ce que montrent les résultats {#reponse}
 
-## Limites
+L'usage de l'IA relève des deux mécanismes, selon la place de l'acteur. Le calcul rationnel domine chez les acteurs isolés, qui demandent à l'IA ce qu'une organisation leur aurait appris, et dans les organisations armées, qui l'ajoutent à un armement qu'elles ont déjà. L'imitation domine dans les communautés en ligne, où l'IA sert surtout à produire une propagande qui se copie d'un compte à l'autre. Ces résultats vont dans le sens de @cronin2020 et de @horowitz2010, et nuancent le débat sur la menace : la propagande est abondante mais peu coûteuse [@glazzard2026], alors que les usages opérationnels se concentrent chez ceux qui passent à l'acte [@renard2026].
 
-La principale limite tient à la façon dont les cas deviennent publics. L'usage de l'IA par un acteur isolé est connu surtout après une arrestation ou un attentat, lorsque les enquêteurs lisent ses conversations ou qu'une entreprise d'IA le signale. Celui des réseaux de partisans est visible en ligne et repéré par des chercheurs. Dans la base, tous les cas d'acteurs isolés et de cellules sont connus par leurs conversations (`r iso_conv` sur `r n_iso`), et tous les cas de réseaux par leurs contenus publiés (`r res_pub` sur `r n_res`). Une partie des différences entre types d'acteurs peut donc venir de la manière de les observer plutôt que de leurs pratiques.
+Ces résultats restent fragiles. L'usage de l'IA par un acteur isolé est surtout connu après une arrestation, quand les enquêteurs lisent ses conversations, alors que celui des communautés en ligne est public. Dans la base, tous les cas d'acteurs isolés et de cellules sont connus par leurs conversations (`r iso_conv` sur `r n_iso`), et tous les cas de communautés en ligne par leurs contenus publiés (`r com_pub` sur `r n_com`) : une partie des différences peut donc venir de la façon d'observer ces acteurs. Ce biais touche aussi H3, puisque les cas connus par des conversations passent de `r conv_periode$k[1]` sur `r conv_periode$n[1]` en 2022-2023 à `r conv_periode$k[3]` sur `r conv_periode$n[3]` en 2025-2026. Enfin, avec `r n_cas` cas codés par une seule personne, la base reste petite, et elle favorise les pays dont la presse est accessible en anglais ou en français.
 
-Ce biais touche aussi H3, puisque les cas connus par leurs conversations passent de `r int_k[1]` sur `r per_n[1]` en 2022-2023 à `r int_k[3]` sur `r per_n[3]` en 2025-2026. Comme la hausse se retrouve chez les réseaux et les organisations, qui ne dépendent pas des signalements des entreprises d'IA, l'évolution semble toutefois réelle.
+## Le choix des outils {#choix-outils}
 
-Avec `r n_cas` cas, la base reste petite, et j'ai codé seul, sans second codeur pour vérifier l'accord. Quelques cas reposent sur des allégations, signalées dans la variable `fiabilite`. La base favorise aussi les pays dont la presse est accessible en anglais ou en français.
+Une valeur a surtout guidé mes choix : la transparence. Sur un sujet aussi sensible que le terrorisme, je voulais qu'un lecteur puisse vérifier chaque chiffre et chaque cas. J'ai donc privilégié des outils ouverts : OpenAlex et Semantic Scholar, dont chaque requête tient dans une adresse web ; R, qui est gratuit et dont le code se relance ; enfin R Markdown et GitHub Pages, qui publient ensemble le texte, le code et les données. Factiva fait exception, puisqu'il est payant. Je l'ai gardé parce qu'aucune base libre ne couvre aussi bien la presse internationale, et j'ai compensé en publiant les requêtes exactes et en reliant chaque cas à des sources ouvertes.
 
-## Pourquoi ces outils
+Le tableau 7 évalue ces outils selon les six critères du livre du cours [@bibeau2026]. Ces critères m'ont surtout servi à départager des outils proches. Factiva et Eureka sont tous deux répandus dans l'étude de la presse, mais Factiva convient mieux à une recherche internationale : sa couverture déborde largement la presse francophone, et on peut y filtrer les langues et regrouper les articles presque identiques. Il est en revanche peu compatible avec d'autres outils : il limite les exportations, et j'ai dû recopier ses comptages à la main. R l'emporte sur un tableur comme Excel par sa réplicabilité et par ses paquets, qui permettent par exemple la frise interactive de la figure 2, et sa large communauté offre beaucoup de documentation pour apprendre.
 
-Le livre du cours propose six critères pour choisir un outil de recherche : l'accessibilité, l'existence d'une communauté d'utilisateurs, la popularité dans le domaine, la compatibilité avec d'autres outils, la transparence et la réplicabilité, et l'adaptabilité [@bibeau2026]. Le tableau 6 résume mon évaluation des outils du projet selon ces critères.
+| Critères | OpenAlex | Semantic Scholar | Factiva | Eureka | R | R Markdown et GitHub Pages |
+|:------|:---|:---|:---|:---|:---|:---|
+| Accessibilité | Gratuit | Gratuit | Payant (accès par l'université) | Payant (accès par l'université) | Gratuit | Gratuit |
+| Existence d'une communauté d'utilisateurs | Moyenne | Moyenne | Moyenne | Moyenne | Très grande | Très grande |
+| Popularité en sciences sociales | Assez populaire | Assez populaire | Très populaire | Populaire | Très populaire | Populaire |
+| Compatibilité avec d'autres outils | Facilement compatible | Facilement compatible | Peu compatible | Peu compatible | Facilement compatible | Facilement compatible |
+| Transparence et réplicabilité | Excellente | Bonne | Moyenne | Moyenne | Excellente | Excellente |
+| Adaptabilité et flexibilité | Flexible | Plutôt flexible | Flexible | Plutôt flexible | Très flexible | Flexible |
 
-| Outil | Accessibilité | Communauté | Popularité | Compatibilité | Transparence et réplicabilité | Adaptabilité |
-|:--|:--|:--|:--|:--|:--|:--|
-| OpenAlex | Forte | Moyenne | Moyenne | Forte | Forte | Forte |
-| Semantic Scholar | Forte | Moyenne | Moyenne | Forte | Forte | Moyenne |
-| Factiva | Moyenne | Moyenne | Forte | Moyenne | Moyenne | Forte |
-| Eureka | Moyenne | Moyenne | Forte | Moyenne | Moyenne | Moyenne |
-| R | Forte | Forte | Forte | Forte | Forte | Forte |
-| R Markdown et GitHub Pages | Forte | Forte | Forte | Forte | Forte | Forte |
+Table: Tableau 7. Les outils du projet selon les six critères du livre du cours (évaluation personnelle)
 
-Table: Tableau 6. Les outils du projet selon les six critères du livre du cours (évaluation personnelle)
+## Contribution et suite {#contribution}
 
-Le critère qui a le plus guidé mes choix est la transparence. Sur un sujet aussi sensible que le terrorisme, je voulais qu'un lecteur puisse vérifier chaque chiffre et chaque cas. C'est pour cette raison que j'ai cherché la littérature avec OpenAlex et Semantic Scholar : leurs données sont ouvertes et chaque requête tient dans une adresse web, que n'importe qui peut relancer pour obtenir les mêmes résultats. Entre les deux, j'ai gardé OpenAlex, qui trouvait deux fois plus de publications. Factiva pose un autre problème, puisqu'il n'est pas en accès libre. Je l'ai gardé parce qu'aucune base libre ne couvre aussi bien la presse internationale, et j'ai compensé en publiant les requêtes exactes et en reliant chaque cas à des sources ouvertes.
+Ce projet réunit dans une même base la propagande et la préparation d'attaques, que les études séparent souvent, et publie cette base avec le code. Comme le montre la flèche « contribution » du cycle de recherche, ces résultats mènent à une nouvelle question : l'écart entre acteurs isolés et communautés en ligne tient-il encore quand on observe tous les acteurs de la même façon ? La suite logique serait d'étendre la recherche : faire coder une partie des cas par une autre personne, archiver les sources avec Perma.cc pour éviter les liens morts et élargir la collecte à la presse en arabe, en russe ou en ourdou. Comme de nouveaux cas et de nouvelles informations devraient apparaître au fil des années, j'aimerais en faire le sujet de mon essai de fin de maîtrise.
 
-L'accessibilité et la réplicabilité expliquent aussi le choix de R plutôt que d'un tableur comme Excel. R est gratuit, tout le travail tient dans un script que n'importe qui peut relancer, et ses paquets vont plus loin qu'un tableur, par exemple pour la frise interactive faite avec `plotly`. R Markdown et GitHub Pages réunissent le texte, le code et les données au même endroit, ce qui permet de refaire toute l'analyse à partir du dossier du projet.
+# Références {#references .unnumbered}
 
-Les autres critères m'ont surtout servi à départager des outils proches. Factiva et Eureka sont tous deux répandus pour l'étude de la presse, mais Factiva s'adapte mieux à une recherche internationale : on peut y choisir le champ interrogé, les langues et le regroupement des doublons. Pour la compatibilité, OpenAlex et Semantic Scholar renvoient des données que R lit directement, alors que Factiva limite les exportations : j'ai dû recopier ses comptages dans un fichier CSV. Enfin, R et R Markdown ont une large communauté d'utilisateurs, ce qui veut dire beaucoup de documentation et d'exemples pour apprendre à s'en servir.
+::: {#refs}
+:::
 
-## Ce que je ferais autrement
+# Annexes {#annexes .unnumbered}
 
-Avec plus de temps, je ferais coder une partie des cas par une deuxième personne afin de mesurer l'accord entre codeurs. J'archiverais les sources avec Perma.cc, pour éviter les liens morts, et j'automatiserais la collecte des fiches de l'OCDE avec le paquet `rvest`. Il faudrait aussi étendre la recherche à la presse et aux canaux en arabe, en russe ou en ourdou, où une partie des cas échappe sans doute à Factiva.
+Les annexes rassemblent la base de cas (annexe A), le code R de l'analyse (annexe B) et les informations nécessaires pour reproduire le travail (annexe C).
 
-# Références {-}
+## Annexe A : la base de cas {#annexe-a .unnumbered}
 
-<div id="refs"></div>
+Le tableau est interactif : on peut filtrer chaque colonne, chercher un mot et ouvrir les sources. La colonne *Indices* justifie le codage du mécanisme (C pour calcul rationnel, I pour imitation).
 
-# Annexe A : la base de cas {-}
-
-Le tableau est interactif : on peut filtrer chaque colonne, chercher un mot et ouvrir les sources. La colonne *Indices* justifie le codage du mécanisme.
-
-```{r affiche-tableau}
+```{r annexe-a}
 tableau_dt
 ```
 
-# Annexe B : le code R {-}
+## Annexe B : le code R {#annexe-b .unnumbered}
 
-Le script complet se trouve dans `code/analyse.R`. On le lance depuis le dossier du projet avec `Rscript code/analyse.R`. Les blocs ci-dessous en reprennent les parties principales ; le bouton à droite de chaque bloc affiche le code.
+Toute l'analyse se trouve dans le script `code/analyse.R`, que la page R Markdown lance avec `source()`.
 
-### Préparation des données {-}
-
-```{r ref.label = c("paquets", "theme", "donnees"), eval = FALSE, echo = TRUE}
+```{r code = readLines("code/analyse.R", encoding = "UTF-8"), echo = TRUE, eval = FALSE}
 ```
 
-### Figures des étapes 1 et 2 {-}
+## Annexe C : fichiers et reproduction {#annexe-c .unnumbered}
 
-```{r ref.label = c("outils-litterature", "factiva"), eval = FALSE, echo = TRUE}
-```
-
-### Frise interactive (figure 3) {-}
-
-```{r ref.label = "frise", eval = FALSE, echo = TRUE}
-```
-
-### Tests et figures des hypothèses (figures 4 à 6) {-}
-
-```{r ref.label = c("h1", "h2", "h3"), eval = FALSE, echo = TRUE}
-```
-
-### Analyse exploratoire des outils (figure 7) {-}
-
-```{r ref.label = "outils-ia", eval = FALSE, echo = TRUE}
-```
-
-### Tableau interactif des cas (annexe A) {-}
-
-```{r ref.label = "tableau-cas", eval = FALSE, echo = TRUE}
-```
-
-# Annexe C : protocole, requêtes et fichiers {-}
-
-Le dossier `projet_session` contient tout ce qu'il faut pour refaire l'analyse :
-
-- `data/cas_ia_violence_politique.csv` : la base de `r n_cas` cas, une ligne par cas, avec ses sources ;
-- `data/factiva_articles_par_annee.csv`, `data/openalex_publications_par_annee.csv` et `data/comparaison_outils.csv` : les comptages ;
-- `data/requetes_factiva.txt` : les requêtes exactes utilisées dans Factiva, Eureka, OpenAlex et Semantic Scholar ;
-- `code/analyse.R` : le script R ;
-- `images/` : les figures en PNG, numérotées comme sur la page ;
-- `notes/protocole_preenregistre.md` : le protocole écrit avant le codage.
-
-Pour refaire l'analyse, il faut R et les paquets `readr`, `dplyr`, `tidyr`, `stringr`, `forcats`, `ggplot2`, `scales`, `plotly`, `DT` et `rmarkdown`. Depuis la racine du dépôt, la commande `rmarkdown::render("projet_session/projet.Rmd")` relance le script et reproduit cette page. La présente version a été produite avec R `r getRversion()`.
+Le dossier `projet_session` contient tout le projet : le texte de la page (`projet.Rmd`, et `projet_en.Rmd` pour la version anglaise), le code (`code/`), les données (`data/`, dont la base de cas et les comptages tirés d'OpenAlex, de Semantic Scholar, de Factiva et d'Eureka), les figures en PNG (`images/`), les références ([`references.bib`](references.bib)) et la mise en page (`style/`). Pour refaire l'analyse, il faut R et les paquets `readr`, `dplyr`, `tidyr`, `stringr`, `ggplot2`, `plotly`, `DT` et `rmarkdown`. Depuis la racine du dépôt, la commande `rmarkdown::render("projet_session/projet.Rmd")` reproduit cette page. La présente version a été produite avec R `r getRversion()`.
 
 <details>
 <summary>Afficher les requêtes exactes</summary>
@@ -482,28 +355,11 @@ cat(readLines("data/requetes_factiva.txt", encoding = "UTF-8"), sep = "\n")
 
 </details>
 
-<details>
-<summary>Afficher le protocole</summary>
+::: {.pied}
+[Retour au site](../index.html)
+:::
 
-```{r protocole, comment = ""}
-cat(readLines("notes/protocole_preenregistre.md", encoding = "UTF-8"), sep = "\n")
+```{r lecteur, results = "asis"}
+# Outils pour le lecteur (sommaire, barre d'options, aperçu des références...) : voir style/lecteur.js
+cat("<script>\n", readLines("style/lecteur.js", encoding = "UTF-8"), "</script>\n", sep = "\n")
 ```
-
-</details>
-
-<div class="pied">
-Tom Séveno · Projet de session, POL-6078 · Université Laval · décembre 2026 · <a href="../index.html">Retour au site</a>
-</div>
-
-<script>
-// Boutons d'affichage du code en français
-$(window).on('load', function () {
-  $('.code-folding-btn span').text('Afficher le code');
-  $('div.r-code-collapse')
-    .on('show.bs.collapse', function () { $('button[data-target="#' + this.id + '"] span').text('Masquer le code'); })
-    .on('hide.bs.collapse', function () { $('button[data-target="#' + this.id + '"] span').text('Afficher le code'); });
-  $('#rmd-show-all-code').text('Afficher tout le code');
-  $('#rmd-hide-all-code').text('Masquer tout le code');
-  $('#rmd-download-source').text('Télécharger le fichier Rmd');
-});
-</script>

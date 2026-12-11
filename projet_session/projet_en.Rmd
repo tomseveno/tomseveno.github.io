@@ -1,0 +1,365 @@
+---
+title: "Calculation or Imitation?"
+subtitle: "The Appropriation of Generative Artificial Intelligence by Terrorist Organizations and Lone Actors (2022-2026)"
+lang: en-CA
+bibliography: references.bib
+link-citations: true
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    toc_float:
+      collapsed: true
+      smooth_scroll: true
+    number_sections: true
+    code_folding: hide
+    code_download: true
+    self_contained: true
+    theme: default
+    highlight: tango
+    css: style/style.css
+    includes:
+      in_header: style/entete.html
+    fig_caption: true
+    mathjax: null
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.align = "center", fig.width = 9, fig.height = 4.5,
+                      dpi = 160, out.width = "100%")
+langue <- "en"                                 # language of the figures and tables
+source("code/analyse.R", encoding = "UTF-8")   # the whole analysis is in this script (appendix B)
+```
+
+::: {.resume}
+[Abstract]{.intertitre}
+
+This project compares how three types of actors of political violence used generative AI between 2022 and 2026: lone actors, online communities of supporters and armed organizations. I test two explanations: the actor uses AI to obtain what it lacks (rational calculation), or because others do (imitation). Across `r n_cas` cases drawn from the press (Factiva) and analyzed in R, lone actors mostly use AI to prepare an attack (`r pc(k_iso, n_iso)` of their cases). Online communities use it for propaganda and, in `r pc(im_com, n_com)` of their cases, copy a format or follow a guide that came from other followers, such as news bulletins presented by AI-generated presenters. The share of attack-preparation cases rises from `r pc(par_periode$k[1], par_periode$n[1])` in 2022-2023 to `r pc(par_periode$k[3], par_periode$n[3])` in 2025-2026. Although these results remain tentative, because lone actors and communities are not observed in the same way, they suggest that calculation and imitation explain different uses of AI rather than competing with each other.
+:::
+
+This work follows the hypothetico-deductive research cycle, in four steps (diagram below).
+
+```{=html}
+<nav class="parcours" aria-label="The research cycle and the four steps of the work">
+<div class="cycle">
+<p class="etape e1"><a href="#etape1"><b>Step 1</b> · Research question and hypothesis</a><span class="outils">OpenAlex, Semantic Scholar, BibTeX</span></p>
+<p class="etape e2"><a href="#etape2"><b>Step 2</b> · Data collection</a><span class="outils">Factiva</span></p>
+<p class="etape e3"><a href="#etape3"><b>Step 3</b> · Data analysis and visualization</a><span class="outils">R (dplyr, ggplot2, plotly)</span></p>
+<p class="etape e4"><a href="#etape4"><b>Step 4</b> · Discussion</a><span class="outils">R Markdown, GitHub Pages</span></p>
+<span class="accolade" aria-hidden="true"></span>
+<ol class="stades">
+<li><a href="#question">Question</a></li>
+<li><a href="#litterature">Theory</a></li>
+<li><a href="#hypotheses">Hypotheses</a></li>
+<li><a href="#etape2">Methodology</a></li>
+<li><a href="#etape3">Results</a></li>
+<li><a href="#reponse">Conclusion</a></li>
+</ol>
+<p class="contribution"><a href="#contribution">Contribution</a></p>
+</div>
+<p class="legende-cycle">The hypothetico-deductive research cycle. Each box links to the matching section.</p>
+</nav>
+```
+
+# Research question and hypothesis {#etape1}
+
+::: {.outils-etape}
+[Tools]{.intertitre}
+
+- **Factiva** [following the news]{.role}
+- **OpenAlex** and **Semantic Scholar** [searching for publications]{.role}
+- **BibTeX** [managing the references (file [`references.bib`](references.bib))]{.role}
+:::
+
+## Question {#question}
+
+Since ChatGPT was released on November 30, 2022, generative AI tools have been within everyone's reach, including people who plan attacks or spread violent propaganda. This topic has interested me since my bachelor's degree in political science, when I started working on it in a research project. By following the news in Factiva, I watched these cases multiply, and several reports confirm that terrorist groups and individuals already use these tools [@tat2023; @renard2026].
+
+::: {.question}
+[Research question]{.intertitre}
+
+Between 2022 and 2026, does the use of generative AI by actors of political violence vary with their ties to an organization, and is it driven more by calculation or by imitation?
+:::
+
+## Definitions {#definitions}
+
+UNESCO defines *generative AI* as "an artificial intelligence (AI) technology that automatically generates content" from a simple request written in everyday language [@miao2023, 8]. I include chatbots such as ChatGPT, but also image generators and voice-cloning tools.
+
+For *political violence*, I use the operational definition of @nieburg1969 [13], as taken up by @braud1993 [para. 2]: acts that disrupt, destroy or injure and that take on political meaning through their purpose, their targets or their effects, whoever commits them. This definition also covers state violence, but I only consider non-state individuals and groups: *actors of political violence* are those who plan, commit or encourage such acts. I also include mass-killing plots, as @capellan2015 finds little difference in profile between mass shooters who claim an ideology and the others.
+
+I distinguish three types of actors by their ties to an organization. *Lone actors* act alone or in a small cell of two to five people, with no organization behind them [@schuurman2019]. *Online communities* bring together supporters of an organization or a movement who are not members of it: on Telegram, TikTok or propaganda websites, they produce and spread content on their own initiative, without receiving orders. *Armed organizations* are the group itself, with its hierarchy, or a cell it directs, such as the Islamic State (IS) or Boko Haram.
+
+Finally, I compare two mechanisms for adopting AI, drawn from the literature reviewed in the next section. There is *rational calculation*, or simply calculation, when the actor uses AI as a tool, to obtain what it lacks or to work faster. There is *imitation* when it uses AI because others do: it takes up a format, follows a guide or copies a model.
+
+## Theory: literature review {#litterature}
+
+I ran the same search in OpenAlex and Semantic Scholar, two free databases of scholarly publications: texts from 2023 to 2026 that link generative AI (*generative AI*, *ChatGPT*, *large language model*, *chatbot*) to terrorism or extremism in their title or abstract. In both tools, the search fits in a web address that anyone can run again (appendix C). Table 1 compares the results: OpenAlex [@priem2022] finds twice as many publications as Semantic Scholar [@kinney2023], so I chose it. It also shows a fast-growing topic: `r pub_2023` publications in 2023, `r pub_2026` in 2026 (up to November 30). Since much of the work appears outside academic journals, I added reports from the *Global Network on Extremism and Technology*, the *International Centre for Counter-Terrorism*, the *CTC Sentinel* and *Tech Against Terrorism*. I gathered all the references in a BibTeX file, which R Markdown uses for the citations and the bibliography.
+
+```{r table-1}
+outils |>
+  filter(etape == "Revue de littérature") |>
+  select(Tool = outil, `Where the terms are searched` = champ_recherche_en, Results = resultats) |>
+  knitr::kable(caption = "Table 1. The same query in two bibliographic search tools")
+```
+
+The literature describes an appropriation in three phases. In 2022 and 2023, groups mostly test image generators, and their use remains limited [@tat2023]; researchers then mainly measure what the tools could provide [@weimann2024]. In 2024, propaganda becomes industrialized, with fake bulletins presented by avatars [@borgonovo2024] and synthetic voices or translations produced in bulk [@bolpagni2025; @criezis2024], by al-Qaeda as well as IS [@siegel2024; @nelu2024]. In 2025 and 2026, AI is increasingly used to prepare attacks. @renard2026 identify 12 terrorist cases in Europe and North America in which the perpetrators used a chatbot such as ChatGPT: six attacks carried out and six foiled plots. Eleven of these cases date from 2025 or 2026. Researchers do not agree, however, on how serious the phenomenon is: for @renard2026, AI strengthens the threat without transforming it, while @glazzard2026 find most uses cheap and ineffective.
+
+Two theoretical frameworks can explain why an actor adopts AI. According to the first, rational calculation, terrorist violence is a strategic choice [@crenshaw1981]: a group adopts an innovation when it has the means and finds it useful [@horowitz2010], and open technologies give individuals capabilities once reserved for organizations [@cronin2020], all the more since lone actors already learn a great deal online [@gill2014; @gill2017]. According to the second, imitation, violence spreads through contagion [@midlarsky1980; @towers2015], the search for fame [@lankford2016; @kupper2022] and social learning within a milieu [@akers1998]. Applied to AI, these two frameworks give the two mechanisms defined above.
+
+
+These studies describe the uses well, but I found no study that systematically compares types of actors: existing databases cover either propaganda or plots.
+
+## Hypotheses {#hypotheses}
+
+From this, I derive three hypotheses, which I test in the following steps.
+
+::: {.hypotheses}
+- [H1]{.h} **Rational calculation.** AI makes up for the lack of an organization: lone actors use it more often than other actors to prepare an attack.
+- [H2]{.h} **Imitation.** The use of AI spreads through imitation where exchanges between peers are frequent: signs of imitation are more frequent in online communities than among lone actors.
+- [H3]{.h} **Shift to operational use.** AI moves from experimental to operational use: the share of attack-preparation cases increases between 2022 and 2026.
+:::
+
+# Data collection {#etape2}
+
+::: {.outils-etape}
+[Tools]{.intertitre}
+
+- **Factiva**, compared with **Eureka** [finding the cases in the press]{.role}
+- **AI Incidents Monitor** (OECD), **AI Incident Database**, court documents [checking each case]{.role}
+- **A CSV file** [coding the cases]{.role}
+:::
+
+## The chosen tool: Factiva {#factiva}
+
+Since no existing database covers both propaganda and plots, I built my own from the press. I first compared the two press databases available through the Université Laval Library, Factiva and Eureka, with the same query, which combines the themes of my three queries (table 3), searched in the headline and opening paragraphs of the articles, with no language filter. To compare equivalent sources, I counted newspapers, magazines and newswires in both (table 2): Factiva finds about `r ratio_factiva` times as many articles as Eureka, whose coverage is mostly French-language. Eureka shows more results if you keep the websites it indexes, but these sites only appear there in large numbers from 2025 onward. Since the cases occur all over the world, I chose Factiva, whose international coverage is broader.
+
+```{r table-2}
+outils |>
+  filter(etape == "Collecte de données") |>
+  select(Tool = outil, Access = acces_en, `Where the terms are searched` = champ_recherche_en, Results = resultats) |>
+  knitr::kable(caption = "Table 2. Factiva and Eureka: the same query as in figure 1, with no language filter, in newspapers, magazines and newswires, through November 30, 2026")
+```
+
+I ran three queries there over the period from November 30, 2022 to November 30, 2026. Each one combines generative AI with a theme (table 3). This time, I limited the search to articles in English and French, the two languages I read fluently. To keep articles focused on the topic, I searched for the terms only in the headline and opening paragraphs (Factiva's `hlp` code). Since the same article can match several queries, the numbers in table 3 do not add up. To sort the articles, I turned on the option that groups near-identical ones, such as the same wire story picked up by several newspapers.
+
+| Query | Theme combined with generative AI | Articles found |
+|:---|:-------|---:|
+| Q1 | Terrorism and extremism in general | `r articles_q$articles[1]` |
+| Q2 | Terrorist organizations | `r articles_q$articles[2]` |
+| Q3 | Lone actors and mass killings | `r articles_q$articles[3]` |
+
+Table: Table 3. The three queries run in Factiva, from November 30, 2022 to November 30, 2026
+
+```
+AI     = hlp=(ChatGPT or chatbot* or "generative AI" or "generative artificial intelligence"
+              or "AI-generated" or "IA générative" or "intelligence artificielle générative")
+Q1     = AI and hlp=(terroris* or terrorist* or jihadis* or djihadis* or extremis* or extrémis*)
+Q2     = AI and hlp=("Islamic State" or ISIS or Daesh or "al-Qaeda" or Hezbollah or Houthi*
+              or "Boko Haram" or Shabaab or "terrorist group*" or "groupe terroriste*" or neo-Nazi* ...)
+Q3     = AI and hlp=("lone wolf" or "lone actor*" or "mass shooting*" or "school shooting*"
+              or "loup solitaire" or tuerie* ...)
+filter = (la=en or la=fr), from 2022-11-30 to 2026-11-30
+```
+
+With the same query as in table 2, both databases show a growing phenomenon, at least in the press: the number of articles rises in 2025 and jumps in 2026, even though that year is only counted until November 30 (figure 1).
+
+```{r figure-1, fig.cap = "Figure 1. Articles per year, with a query that combines the themes of queries Q1 to Q3, with no language filter, in newspapers, magazines and newswires; 2026 ends on November 30 (data: Factiva and Eureka; chart: R, ggplot2)"}
+fig_articles
+```
+
+## From article to case database {#base}
+
+Since reading all these articles one by one would have taken too long, I had help from Claude, an AI assistant, to sort the articles and spot possible cases, then to find a more detailed source on each one: a court document, a report from an AI company, a study by a research centre, or an entry in the OECD's *AI Incidents Monitor* or the *AI Incident Database* [@mcgregor2021]. I then checked each retained case in its source. A case is an actor linked to a documented use of generative AI. I include it if this use is connected to violent or extremist activity and took place between November 30, 2022 and November 30, 2026. I exclude states, hoaxes, tests run by researchers, and violence with no ideological dimension and no plan for a mass killing.
+
+## Coding scheme {#grille}
+
+Each retained case takes up one row of a CSV file, coded according to the scheme in table 4. I wrote this scheme from the hypotheses, before coding the cases.
+
+| Variable | What it captures | Categories |
+|:---|:------|:----------|
+| Actor type | The actor's ties to an organization | lone actor, autonomous cell (two to five people), online community, armed organization |
+| Use | What the AI is used for (several uses possible) | attack preparation, propaganda, recruitment, justification or manifesto |
+| Mechanism | Why the actor uses AI, according to the sources | rational calculation, imitation, mixed (both), undetermined |
+| Tool | The AI tool used | for example ChatGPT, Claude, Grok, image generator, voice cloning |
+| Channel | How the use became public | investigation, alert or report from an AI company, research monitoring, press |
+| Reliability | How solid the sources are | high, medium, low |
+
+Table: Table 4. Coding scheme
+
+## The resulting database {#base-obtenue}
+
+The database contains `r n_cas` cases, between `r premier` and `r dernier`, in `r n_pays` countries and online: `r eff[1]` lone actors, `r eff[2]` small cells, `r eff[3]` online communities and `r eff[4]` armed organizations. Cases are rare in 2022-2023 (`r par_periode$n[1]`), more frequent in 2024 (`r par_periode$n[2]`) and especially in 2025-2026 (`r par_periode$n[3]`). The full database is presented in appendix A, and it can be downloaded as a CSV file: [cas_ia_violence_politique.csv](data/cas_ia_violence_politique.csv). Its text fields are in French; their English translation is in [cas_traduction_en.csv](data/cas_traduction_en.csv).
+
+# Data analysis and visualization {#etape3}
+
+::: {.outils-etape}
+[Tools]{.intertitre}
+
+- **R** and **Positron** [writing and running the analysis]{.role}
+- **dplyr**, **ggplot2**, **plotly**, **DT** [preparing and showing the data]{.role}
+- **Fisher's exact test** [checking the differences]{.role}
+- **Claude** (AI assistant) [help with the code, layout and translation]{.role}
+:::
+
+## The chosen tool: R {#outils-analyse}
+
+I did the analysis in R, with the Positron editor. All the code is in a single script, `code/analyse.R` (appendix B), which the R Markdown file runs when it produces the page and which saves the figures in the `images` folder. Table 5 summarizes the role of each package.
+
+| Tool | What I used it for |
+|:---|:-----|
+| `readr`, `dplyr`, `tidyr` | Reading the CSV files, preparing the variables and counting the cases |
+| `table` and `fisher.test` (base R functions) | Cross-tabulating two variables and testing the difference between groups |
+| `ggplot2` | Making figures 1 to 5 |
+| `plotly` and `stringr` | Making the timeline in figure 2 interactive: the case appears on hover and a click opens its source |
+| `DT` | Showing the case database as an interactive table (appendix A) |
+
+Table: Table 5. The analysis tools and their role
+
+::: {.info}
+[Fisher's exact test]{.info-titre}
+
+It checks whether a difference between two groups could be due to chance, and it suits small databases like mine. A *p*-value below 0.05 indicates a difference that is probably not due to chance; with fewer than 50 cases, I read it as an indication, not as proof.
+:::
+
+The code first reads the case database, then creates the variables from the coded columns: for example, a case counts as attack preparation when the `u_operationnel` column equals 1. For each hypothesis, it then cross-tabulates two variables, computes the percentages, tests the difference and draws the figure.
+
+## Checking the code {#verification}
+
+I used Claude, an AI assistant, for what would have been very long or repetitive to do by hand: writing and correcting the code, sorting the press articles, laying out the website and producing the English version. I checked everything it produced. For the code, I ran it line by line in Positron, looking at the result of each step. I also checked one result by hand: by filtering the CSV file in a spreadsheet, I find the same numbers as the code, namely `r n_iso` lone-actor cases, `r k_iso` of which prepare an attack.
+
+## Overview {#vue-ensemble}
+
+::: {.mode-emploi}
+**Interactive figure.** Hover over a dot to see the case, then **click the dot to open its source** in a new tab (report, press article or official document).
+:::
+
+```{r figure-2, fig.height = 3.2}
+frise_interactive
+```
+
+<p class="caption legende-frise">Figure 2. Each dot is a case, placed by date and actor type; when a case has both uses, attack preparation takes precedence for the colour (data: case database; chart: R, ggplot2 and plotly)</p>
+
+Figure 2 shows a clear trend: until 2024, AI is mostly used for propaganda, in online communities; from 2025 onward, it is increasingly used to prepare attacks, especially by lone actors. Each dot, however, is a case that became public: the figure shows what the press and researchers detected, not all real uses.
+
+## H1: calculation and resources {#hyp1}
+
+```{r figure-3, fig.cap = "Figure 3. Share of each group's cases; a case can count in both uses (data: case database; chart: R, ggplot2)"}
+fig_usages
+```
+
+Lone actors use AI to prepare an attack far more often than other actors: `r pc(k_iso, n_iso)` of their cases, compared with `r pc(k_autres, n_autres)`. According to Fisher's test, this difference is probably not due to chance (`r fmt_p(test_h1$p.value)`). The link with the lack of an organization is not simple, however: armed organizations, which do have resources, also use AI to prepare attacks (`r pc(k_org, n_org)` of their cases), probably to strengthen capabilities they already have.
+
+## H2: imitation in online communities {#hyp2}
+
+```{r figure-4, fig.cap = "Figure 4. Each case counts only once, so each bar adds up to 100%; a “mixed” case shows both kinds of signs (data: case database; chart: R, ggplot2)"}
+fig_mecanismes
+```
+
+Online communities are the group in which imitation is most frequent: `r pc(im_com, n_com)` of their cases show signs of it (imitation only or mixed cases), compared with `r pc(im_iso, n_iso)` among lone actors. According to Fisher's test, this difference is probably not due to chance (`r fmt_p(test_h2$p.value)`). Calculation and imitation are not opposites, however: some cases show both, such as a guide that circulates among supporters and also helps them avoid surveillance.
+
+## H3: the shift to operational use {#hyp3}
+
+```{r figure-5, fig.cap = "Figure 5. The 2025-2026 period ends on November 30, 2026 (data: case database; chart: R, ggplot2)"}
+fig_periodes
+```
+
+The share of attack-preparation cases rises from `r pc(par_periode$k[1], par_periode$n[1])` in 2022-2023 to `r pc(par_periode$k[3], par_periode$n[3])` in 2025-2026. According to Fisher's test, this increase is probably not due to chance (`r fmt_p(test_h3$p.value)`). It should be read with caution, however: the database contains only `r par_periode$n[1]` cases in 2022-2023, and recent cases are better known, because more investigations have revealed the perpetrators' conversations with AI.
+
+## Summary {#synthese}
+
+Table 6 summarizes the results. They point in the direction of all three hypotheses, but none is demonstrated: the database is small, its cases are not drawn at random, and the actors are not observed in the same way (see the discussion).
+
+| Hypothesis | What the data show | Fisher's test | Conclusion |
+|:---|:--------|:---|:---|
+| H1 (rational calculation) | Attack preparation: `r pc(k_iso, n_iso)` of lone-actor and cell cases, compared with `r pc(k_autres, n_autres)` of the other cases | `r fmt_p(test_h1$p.value)` | Partly supported: armed organizations also prepare attacks (`r pc(k_org, n_org)` of their cases) |
+| H2 (imitation) | Sign of imitation: `r pc(im_com, n_com)` of online-community cases, compared with `r pc(im_iso, n_iso)` of lone-actor and cell cases | `r fmt_p(test_h2$p.value)` | Consistent with the data, but the test leaves out armed organizations, which also show signs of imitation (`r sum(cas$imitation[cas$encastrement == 4])` cases out of `r n_org`) |
+| H3 (shift to operational use) | Attack preparation: `r pc(par_periode$k[1], par_periode$n[1])` → `r pc(par_periode$k[2], par_periode$n[2])` → `r pc(par_periode$k[3], par_periode$n[3])` of cases, from 2022-2023 to 2025-2026 | `r fmt_p(test_h3$p.value)` (before 2025 vs. 2025-2026) | Consistent with the data, but part of the rise may come from how cases become public |
+
+Table: Table 6. Summary of results
+
+::: {.note-tableau}
+The *p*-value is the probability of obtaining a difference at least this large by chance, if there were in fact no difference between the groups. Because the database is small and its cases are not drawn at random, a low *p*-value only shows that a difference is unlikely to be due to chance: it does not prove the hypothesis.
+:::
+
+# Discussion {#etape4}
+
+::: {.outils-etape}
+[Tools]{.intertitre}
+
+- **R Markdown** [bringing together the text, code and results]{.role}
+- **GitHub Pages** [publishing the page]{.role}
+:::
+
+## Conclusion: what the results show {#reponse}
+
+The use of AI reflects both mechanisms, depending on the actor's position. Rational calculation dominates among lone actors, who ask AI for what an organization would have taught them, and in armed organizations, which add it to weapons they already have. Imitation dominates in online communities, where AI mostly serves to produce propaganda that gets copied from one account to another. These results are in line with @cronin2020 and @horowitz2010, and add nuance to the debate on the threat: propaganda is abundant but cheap [@glazzard2026], while operational uses are concentrated among those who carry out attacks [@renard2026].
+
+These results remain tentative. A lone actor's use of AI mostly becomes known after an arrest, when investigators read their conversations, while the use by online communities is public. In the database, all lone-actor and cell cases are known through their conversations (`r iso_conv` of `r n_iso`), and all online-community cases through their published content (`r com_pub` of `r n_com`): part of the differences may therefore come from how these actors are observed. This bias also affects H3, since the cases known through conversations go from `r conv_periode$k[1]` of `r conv_periode$n[1]` in 2022-2023 to `r conv_periode$k[3]` of `r conv_periode$n[3]` in 2025-2026. Finally, with `r n_cas` cases coded by a single person, the database remains small, and it favours countries whose press is accessible in English or French.
+
+## The choice of tools {#choix-outils}
+
+One value guided my choices above all: transparency. On a topic as sensitive as terrorism, I wanted readers to be able to check every number and every case. I therefore favoured open tools: OpenAlex and Semantic Scholar, where each query fits in a web address; R, which is free and whose code can be run again; and R Markdown and GitHub Pages, which publish the text, the code and the data together. Factiva is the exception, since it is a paid service. I kept it because no open database covers the international press as well, and I made up for it by publishing the exact queries and linking every case to open sources.
+
+Table 7 assesses these tools against the six criteria of the course textbook [@bibeau2026]. I mostly used these criteria to choose between similar tools. Factiva and Eureka are both widely used to study the press, but Factiva is better suited to international research: its coverage goes well beyond the French-language press, and you can filter languages and group near-identical articles. It is, however, not very compatible with other tools: it limits exports, and I had to copy its counts by hand. R beats a spreadsheet like Excel on replicability and through its packages, which make possible, for example, the interactive timeline in figure 2, and its large community offers plenty of documentation to learn from.
+
+| Criteria | OpenAlex | Semantic Scholar | Factiva | Eureka | R | R Markdown and GitHub Pages |
+|:------|:---|:---|:---|:---|:---|:---|
+| Accessibility | Free | Free | Paid (university access) | Paid (university access) | Free | Free |
+| Existence of a user community | Medium | Medium | Medium | Medium | Very large | Very large |
+| Popularity in the social sciences | Fairly popular | Fairly popular | Very popular | Popular | Very popular | Popular |
+| Compatibility with other tools | Easily compatible | Easily compatible | Poorly compatible | Poorly compatible | Easily compatible | Easily compatible |
+| Transparency and replicability | Excellent | Good | Medium | Medium | Excellent | Excellent |
+| Adaptability and flexibility | Flexible | Fairly flexible | Flexible | Fairly flexible | Very flexible | Flexible |
+
+Table: Table 7. The project's tools against the six criteria of the course textbook (my own assessment)
+
+## Contribution and next steps {#contribution}
+
+This project brings propaganda and attack preparation, which studies often keep apart, together in a single database, and publishes this database with the code. As the "contribution" arrow of the research cycle shows, these results lead to a new question: does the gap between lone actors and online communities still hold when all actors are observed in the same way? The logical next step would be to extend the research: have another person code some of the cases, archive the sources with Perma.cc to avoid dead links and broaden the search to the press in Arabic, Russian or Urdu. Since new cases and new information should emerge over the years, I would like to make this topic the subject of my master's essay.
+
+# References {#references .unnumbered}
+
+::: {#refs}
+:::
+
+# Appendices {#annexes .unnumbered}
+
+The appendices contain the case database (appendix A), the R code of the analysis (appendix B) and the information needed to reproduce the work (appendix C).
+
+## Appendix A: the case database {#annexe-a .unnumbered}
+
+The table is interactive: you can filter each column, search for a word and open the sources. The *Clues* column explains how the mechanism was coded (C for rational calculation, I for imitation).
+
+```{r appendix-a}
+tableau_dt
+```
+
+## Appendix B: the R code {#annexe-b .unnumbered}
+
+The whole analysis is in the `code/analyse.R` script, which the R Markdown page runs with `source()`. The comments in the code are in French, the language in which the project was first written.
+
+```{r code = readLines("code/analyse.R", encoding = "UTF-8"), echo = TRUE, eval = FALSE}
+```
+
+## Appendix C: files and reproduction {#annexe-c .unnumbered}
+
+The `projet_session` folder contains the whole project: the text of the page (`projet_en.Rmd`, and `projet.Rmd` for the French version), the code (`code/`), the data (`data/`, including the case database and the counts from OpenAlex, Semantic Scholar, Factiva and Eureka), the figures as PNG files (`images/`), the references ([`references.bib`](references.bib)) and the layout (`style/`). To redo the analysis, you need R and the `readr`, `dplyr`, `tidyr`, `stringr`, `ggplot2`, `plotly`, `DT` and `rmarkdown` packages. From the root of the repository, the command `rmarkdown::render("projet_session/projet_en.Rmd")` reproduces this page. This version was produced with R `r getRversion()`.
+
+<details>
+<summary>Show the exact queries</summary>
+
+```{r queries, comment = ""}
+cat(readLines("data/requetes_factiva_en.txt", encoding = "UTF-8"), sep = "\n")
+```
+
+</details>
+
+::: {.pied}
+[Back to the site](../index.html)
+:::
+
+```{r reader, results = "asis"}
+# Reader tools (contents, options bar, reference previews...): see style/lecteur.js
+cat("<script>\n", readLines("style/lecteur.js", encoding = "UTF-8"), "</script>\n", sep = "\n")
+```

@@ -1,105 +1,356 @@
-/* Projet de session POL-6078 : mise en page sobre, pensée pour la lecture */
-/* Polices intégrées (Archivo et Source Serif 4, licence SIL OFL) : la page n'appelle aucun serveur extérieur. */
-@font-face { font-family: "Archivo"; font-style: normal; font-weight: 500; font-display: swap; src: url("polices/archivo-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Archivo"; font-style: normal; font-weight: 700; font-display: swap; src: url("polices/archivo-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400; font-display: swap; src: url("polices/source-serif-4-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: swap; src: url("polices/source-serif-4-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400; font-display: swap; src: url("polices/source-serif-4-latin-400-italic.woff2") format("woff2"); }
+/* Projet de session POL-6078 : mise en forme
+   La page se lit comme un article. Le texte est en romain et d'une seule encre,
+   le cycle de recherche sert de fil conducteur, et les outils de chaque étape
+   sont rappelés dans la marge. Les couleurs sont réservées aux figures. */
 
 :root {
-  --texte-couleur: #1E2430;
-  --gris: #5A6270;
-  --ligne: #DADDD6;
-  --fond: #F6F7F4;
-  --accent: #A8235A;   /* la couleur du « calcul » dans les figures */
-  --bleu: #4F72B0;     /* la couleur de l'« imitation » dans les figures */
-  --titre: "Archivo", "Helvetica Neue", Arial, sans-serif;
-  --texte: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --papier: #fbfaf6;
+  --encre: #14203a;
+  --texte: #22252d;
+  --gris: #6a655c;
+  --filet: #d9d3c6;
+  --fond-doux: #f1eee6;
+  --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Iowan Old Style", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --marge: 250px;
 }
 
-body { font-family: var(--texte); font-size: 17px; line-height: 1.75; color: var(--texte-couleur); background: #fff; }
-.main-container { max-width: 1080px; }
-h1, h2, h3, h4, .title, .subtitle, .author, .date, #TOC, .tocify, .btn, table th, caption, .caption { font-family: var(--titre); }
-
-/* Lignes de texte pas trop longues ; les figures et les tableaux gardent toute la largeur */
-.section > p, .section > ul, .section > ol, .section > blockquote, .resume, .hypothese { max-width: 44em; }
-
-/* En-tête */
-#header { margin: 2.4em 0 2em; padding-bottom: 1.4em; border-bottom: 1px solid var(--ligne); }
-#header .title { font-size: 2.1em; font-weight: 700; color: var(--texte-couleur); margin: 0 0 .3em; padding-top: 0; border-top: none; }
-#header .subtitle { font-size: 1.15em; font-weight: 500; color: var(--gris); line-height: 1.45; margin: 0 0 .9em; }
-#header .author { font-size: 1em; font-weight: 700; margin: 0; }
-#header .date { font-size: .9em; color: var(--gris); margin: .15em 0 0; }
-
-/* Titres */
-h1 { font-size: 1.6em; font-weight: 700; margin-top: 2.6em; padding-top: .9em; border-top: 1px solid var(--ligne); }
-h2 { font-size: 1.25em; font-weight: 700; margin-top: 2em; }
-h3 { font-size: 1.05em; font-weight: 700; margin-top: 1.5em; }
-.header-section-number { color: var(--accent); margin-right: .3em; }
-a { color: var(--accent); }
-a:hover, a:focus { color: var(--texte-couleur); }
-
-/* Table des matières */
-.tocify { border: none; border-left: 1px solid var(--ligne); border-radius: 0; font-size: .86em; }
-.tocify .list-group-item { border: none; background: transparent; color: var(--gris); padding: 4px 12px; }
-.tocify .list-group-item.active, .tocify .list-group-item.active:hover, .tocify .list-group-item.active:focus {
-  background: transparent; color: var(--accent); font-weight: 700;
+html { scroll-behavior: smooth; }
+body {
+  background: var(--papier);
+  color: var(--texte);
+  font-family: var(--serif);
+  font-size: var(--taille, 18px);
+  line-height: 1.62;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
 }
+body div.main-container { max-width: 1280px; }
+p { margin: 0 0 1em; }
 
-/* Encadrés : seulement le résumé et les hypothèses */
-.resume, .hypothese { background: var(--fond); border: 1px solid var(--ligne); padding: 1em 1.3em; margin: 1.4em 0 1.6em; }
-.resume-titre { display: block; font-family: var(--titre); font-weight: 700; margin-bottom: .3em; }
-.resume p:last-child, .hypothese p:last-child { margin-bottom: 0; }
-blockquote { border-left: 3px solid var(--accent); font-size: 1em; padding: .3em 1.1em; margin: 1.4em 0; }
+/* Texte justifié, comme dans un travail universitaire : les mots longs sont coupés en fin de ligne.
+   Les légendes, les notes et les menus restent alignés à gauche. */
+.toc-content p, .toc-content li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 8 4 4; }
+.toc-content .caption, .toc-content .note-tableau, .toc-content .infos-lecture, .toc-content .etape-repere,
+.toc-content .outils-etape p, .toc-content .outils-etape li, .toc-content .mode-emploi p, .toc-content .cadres p, .toc-content .info p { text-align: left; hyphens: manual; }
+.toc-content .parcours p, .toc-content .parcours li { hyphens: manual; }
+ul, ol { padding-left: 1.3em; }
+li { margin-bottom: 0.3em; }
+::selection { background: #e8dfc9; }
 
-/* Calcul et imitation : deux définitions côte à côte, avec la couleur utilisée dans les figures */
-.lexique { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; margin: 1.4em 0 1.6em; max-width: 44em; }
-.lexique-col { border: 1px solid var(--ligne); padding: .9em 1.1em; }
-.lexique-titre { display: block; font-family: var(--titre); font-weight: 700; margin-bottom: .3em; }
-.lexique-titre::before { content: ""; display: inline-block; width: .7em; height: .7em; margin-right: .45em; background: var(--accent); }
-.lexique-col.imitation .lexique-titre::before { background: var(--bleu); }
-.lexique-col p { margin-bottom: .6em; }
-.lexique-col p:last-child { margin-bottom: 0; font-size: .94em; color: var(--gris); }
-@media (max-width: 760px) { .lexique { grid-template-columns: 1fr; } }
+/* Titre */
+#header { margin: 3.4em 0 2.4em; }
+#header .title { font-family: var(--serif); font-size: 2.6em; line-height: 1.1; font-weight: 700; color: var(--encre); letter-spacing: -0.015em; margin: 0 0 0.4em; }
+#header .subtitle { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.2em; line-height: 1.42; color: #3d4049; margin: 0; max-width: 34em; }
+.infos-lecture { font-family: var(--sans); font-size: 0.74em; color: var(--gris); margin: 1.6em 0 0; padding-top: 0.9em; border-top: 1px solid var(--filet); }
 
-/* Tableaux */
-table { font-size: .9em; }
-table th { border-bottom: 1px solid var(--texte-couleur) !important; }
-.table > tbody > tr > td { border-top: 1px solid var(--ligne); vertical-align: top; }
-caption { color: var(--gris); font-size: .85em; caption-side: top; }
-.note-tableau { font-family: var(--titre); font-size: .8em; color: var(--gris); max-width: 52em; }
+/* Petits intertitres en capitales (résumé, question, outils, cadres) */
+.intertitre { font-family: var(--sans); font-size: 0.7em; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--gris); }
+
+/* Résumé */
+.resume { font-size: 0.95em; margin: 0 0 2.2em; padding-bottom: 1.4em; border-bottom: 1px solid var(--filet); }
+.resume p { margin: 0 0 0.7em; }
+.resume p:first-child { margin-bottom: 0.3em; }
+.resume p:last-child { margin-bottom: 0; }
+
+/* Le parcours : le cycle de recherche hypothético-déductif du cours, comme dans le schéma des consignes.
+   Les six cases sont dans la colonne du milieu, l'accolade regroupe les trois premières (étape 1),
+   et la flèche en pointillé (contribution) ramène de la conclusion à la question. */
+.parcours { font-family: var(--sans); margin: 2.4em 0 3em; }
+.cycle { display: grid; grid-template-columns: minmax(0, 1fr) 10px 9em 3em; column-gap: 0.8em; row-gap: 1.4em; align-items: center; font-size: 0.82em; line-height: 1.3; }
+.cycle .etape { grid-column: 1; margin: 0; text-align: right; }
+.cycle .e1 { grid-row: 1 / span 3; }
+.cycle .e2 { grid-row: 4; }
+.cycle .e3 { grid-row: 5; }
+.cycle .e4 { grid-row: 6; }
+.cycle .etape a { color: var(--encre); text-decoration: none; }
+.cycle .outils { display: block; color: var(--gris); font-style: italic; }
+.cycle .accolade { grid-column: 2; grid-row: 1 / span 3; align-self: stretch; border: 1px solid var(--gris); border-right: none; }
+.cycle .stades { display: contents; }
+.cycle .stades li { grid-column: 3; position: relative; list-style: none; margin: 0; }
+.cycle .stades li:nth-child(1) { grid-row: 1; }
+.cycle .stades li:nth-child(2) { grid-row: 2; }
+.cycle .stades li:nth-child(3) { grid-row: 3; }
+.cycle .stades li:nth-child(4) { grid-row: 4; }
+.cycle .stades li:nth-child(5) { grid-row: 5; }
+.cycle .stades li:nth-child(6) { grid-row: 6; }
+.cycle .stades li + li::before { content: "↓"; position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); line-height: 1.4em; color: var(--gris); }
+.cycle .stades a { display: block; padding: 0.45em 0.4em; background: var(--filet); color: var(--encre); font-weight: 700; text-align: center; text-decoration: none; }
+.cycle .stades a:hover, .cycle .stades a:focus { background: var(--encre); color: var(--papier); }
+.cycle .contribution { grid-column: 4; grid-row: 1 / span 6; align-self: stretch; position: relative; margin: 1.1em 0 1.1em -0.8em; border: 1px dashed var(--gris); border-left: none; }
+.cycle .contribution::before { content: ""; position: absolute; left: 0; top: -5px; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; border-right: 7px solid var(--gris); }
+.cycle .contribution a { position: absolute; left: calc(100% + 0.35em); top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; text-orientation: upright; font-weight: 700; color: var(--encre); text-decoration: none; }
+.cycle a:hover, .cycle a:focus { text-decoration: none; }
+.parcours .legende-cycle { margin: 1.4em 0 0; font-size: 0.74em; line-height: 1.5; color: var(--gris); text-align: center; }
+
+/* Titres de section */
+h1, h2, h3, h4 { font-family: var(--serif); color: var(--encre); font-weight: 700; letter-spacing: -0.005em; }
+.section.level1 { margin-top: 3.6em; }
+h1 { font-size: 1.85em; line-height: 1.2; margin: 0 0 0.75em; }
+h2 { font-size: 1.3em; line-height: 1.3; margin: 2.1em 0 0.65em; }
+h3 { font-size: 1.08em; margin: 1.6em 0 0.5em; }
+.header-section-number { font-family: var(--sans); font-size: 0.68em; font-weight: 600; color: var(--gris); margin-right: 0.6em; vertical-align: 0.12em; }
+.section.level1[id^="etape"] > h1 > .header-section-number { display: none; }
+
+/* Repère d'étape : « Étape 3 sur 4 » et quatre petits traits */
+.etape-repere { display: flex; align-items: center; gap: 0.9em; margin: 0 0 0.6em; font-family: var(--sans); font-size: 0.68em; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--gris); }
+.etape-barres { display: inline-flex; gap: 3px; }
+.etape-barres i { display: block; width: 16px; height: 3px; background: var(--filet); }
+.etape-barres i.fait { background: var(--encre); }
+
+/* Liens et citations */
+a { color: var(--encre); text-decoration: underline; text-decoration-color: rgba(20, 32, 58, 0.32); text-decoration-thickness: 1px; text-underline-offset: 2px; transition: text-decoration-color 0.2s; }
+a:hover, a:focus { color: var(--encre); text-decoration-color: var(--encre); }
+.citation a, a.footnote-ref { text-decoration: none; border-bottom: 1px dotted rgba(20, 32, 58, 0.4); }
+.citation a:hover, a.footnote-ref:hover { border-bottom-style: solid; }
+a.footnote-ref sup { font-family: var(--sans); font-size: 0.7em; }
+
+/* Question de recherche */
+.question { margin: 2em 0; padding: 1.1em 0 1.25em; border-top: 1px solid var(--encre); border-bottom: 1px solid var(--encre); }
+.question p { margin: 0; }
+.question p:first-child { margin-bottom: 0.45em; }
+.question p + p { font-size: 1.12em; font-style: italic; line-height: 1.5; color: var(--encre); }
+
+/* Les deux cadres théoriques, côte à côte */
+.cadres { display: grid; grid-template-columns: 1fr 1fr; margin: 1.8em 0 2em; border-top: 1px solid var(--filet); border-bottom: 1px solid var(--filet); }
+.cadres > div { padding: 1em 1.6em 1.1em 0; }
+.cadres > div + div { padding: 1em 0 1.1em 1.6em; border-left: 1px solid var(--filet); }
+.cadres p { margin: 0 0 0.5em; font-size: 0.94em; }
+.cadres p:first-child { margin-bottom: 0.35em; }
+
+/* Hypothèses : l'étiquette H1, H2, H3 dans la marge du paragraphe */
+.hypotheses ul { list-style: none; padding: 0; margin: 1.4em 0 1.6em; }
+.hypotheses li { position: relative; padding-left: 2.8em; margin-bottom: 0.9em; }
+.hypotheses .h { position: absolute; left: 0; top: 0.18em; font-family: var(--sans); font-size: 0.82em; font-weight: 700; color: var(--encre); }
+
+/* Outils de chaque étape : une note, dans la marge sur grand écran */
+.outils-etape { font-family: var(--sans); font-size: 0.74em; line-height: 1.45; color: var(--gris); margin: 0 0 1.6em; padding: 0.7em 0 0.75em; border-top: 1px solid var(--encre); border-bottom: 1px solid var(--filet); }
+.outils-etape p { margin: 0 0 0.4em; }
+.outils-etape ul { list-style: none; padding: 0; margin: 0; }
+.outils-etape li { margin: 0 0 0.5em; color: var(--texte); }
+.outils-etape li:last-child { margin-bottom: 0; }
+.outils-etape strong { font-weight: 600; color: var(--encre); }
+.outils-etape .role { display: block; color: var(--gris); }
+.outils-etape code { font-size: 0.95em; background: transparent; padding: 0; color: var(--encre); }
+
+/* Tableaux, à la manière des articles : trois filets, pas de lignes verticales */
+.table, table { font-family: var(--sans); font-size: 0.8em; background: transparent; }
+.table { margin: 1.6em 0 2em; border-top: 1.5px solid var(--encre); border-bottom: 1.5px solid var(--encre); }
+.table > thead > tr > th { border-bottom: 1px solid var(--encre); font-weight: 600; color: var(--encre); vertical-align: bottom; padding: 8px 10px; }
+.table > tbody > tr > td { border-top: none; padding: 7px 10px; }
+.table > tbody > tr + tr > td { border-top: 1px solid #e9e4d8; }
+caption { caption-side: top; font-family: var(--sans); font-size: 1.07em; line-height: 1.45; color: var(--texte); text-align: left; padding: 0 0 0.65em; }
+caption b, .caption b { color: var(--encre); font-weight: 700; }
+.note-tableau { font-family: var(--sans); font-size: 0.76em; color: var(--gris); margin-top: -1.2em; }
 
 /* Figures */
-.figure, .html-widget { margin: 1.4em 0 1.8em; }
-.caption { font-size: .85em; color: var(--gris); }
+.figure, .html-widget { margin: 2em 0 2.2em; }
+.figure img { display: block; margin: 0 auto; }
 img { max-width: 100%; height: auto; }
+.caption { font-family: var(--sans); font-size: 0.78em; line-height: 1.5; color: var(--gris); text-align: left; margin: 0.7em 0 0; }
+/* Légende de la frise interactive (figure 3), placée juste sous le graphique */
+.caption.legende-frise { margin: -1.2em 0 2.2em; }
 
 /* Code */
-pre, code { font-size: .82em; }
-code { padding: 0 3px; background: #F1F2EE; color: inherit; }
-pre code { padding: 0; background: transparent; }
-pre { border: 1px solid var(--ligne); border-radius: 3px; background: #FAFAF9; }
-.btn-default, .code-folding-btn .btn { font-size: .78em; }
-
-/* Références, annexes et pied de page */
-#refs { font-size: .9em; }
-#refs .csl-entry { margin-bottom: .5em; padding-left: 1.5em; text-indent: -1.5em; }
-details { margin: 1em 0; }
-details summary { cursor: pointer; font-family: var(--titre); font-weight: 700; }
-.pied { margin-top: 3em; padding-top: 1em; border-top: 1px solid var(--ligne); font-family: var(--titre); font-size: .82em; color: var(--gris); }
-
+code { font-family: var(--mono); font-size: 0.84em; color: var(--texte); background: var(--fond-doux); border-radius: 2px; padding: 0.05em 0.3em; }
+pre { font-family: var(--mono); font-size: 0.78em; line-height: 1.55; color: var(--texte); background: var(--fond-doux); border: none; border-left: 2px solid var(--filet); border-radius: 0; padding: 0.9em 1.1em; }
+body pre:not([class]), body pre.sourceCode { background: var(--fond-doux); }
+body div.sourceCode { background: transparent; border: none; }
+div.sourceCode pre { margin: 0; }
+pre code { font-size: 1em; padding: 0; background: transparent; }
 p code, li code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-folding-btn, .btn-default { font-family: var(--sans); border: 1px solid var(--filet); border-radius: 2px; background: transparent; color: var(--gris); box-shadow: none; }
+.code-folding-btn:hover, .btn-default:hover, .btn-default:focus { background: var(--fond-doux); color: var(--encre); border-color: var(--filet); }
+.code-folding-btn { font-size: 11px; margin-bottom: 4px; }
+details { margin: 1em 0; }
+details summary { font-family: var(--sans); font-size: 0.8em; color: var(--encre); cursor: pointer; }
 
-@media (max-width: 767px) {
-  body { font-size: 16px; }
-  #header .title { font-size: 1.7em; }
-  .section > table { display: block; overflow-x: auto; }   /* les tableaux larges défilent sur téléphone */
-}
+/* Onglets de l'annexe B */
+.nav-tabs { font-family: var(--sans); font-size: 0.78em; border-bottom: 1px solid var(--filet); margin: 0.8em 0 1em; }
+.nav-tabs > li > a { border: none; border-radius: 0; color: var(--gris); background: transparent; padding: 7px 9px; margin-right: 2px; text-decoration: none; }
+.nav-tabs > li > a:hover, .nav-tabs > li > a:focus { border: none; background: transparent; color: var(--encre); }
+.nav-tabs > li.active > a, .nav-tabs > li.active > a:hover, .nav-tabs > li.active > a:focus { border: none; border-bottom: 2px solid var(--encre); background: transparent; color: var(--encre); font-weight: 600; }
+
+/* Notes, références et pied de page */
+.footnotes { font-family: var(--sans); font-size: 0.78em; color: var(--gris); }
+.footnotes hr { border-top-color: var(--filet); }
+#refs { font-size: 0.9em; }
+.csl-entry { padding-left: 1.6em; text-indent: -1.6em; margin-bottom: 0.55em; }
+.csl-entry a { word-break: break-all; }
+.pied { font-family: var(--sans); font-size: 0.78em; margin-top: 3.6em; padding-top: 1em; border-top: 1px solid var(--filet); }
+
+/* Sommaire */
+.tocify { border: none; border-left: 1px solid var(--filet); border-radius: 0; font-family: var(--sans); font-size: 0.74em; background: transparent; }
+.toc-titre { font-size: 0.86em; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--gris); margin: 0 0 0.6em; padding-left: 14px; }
+.tocify .list-group-item { border: none; background: transparent; color: var(--gris); padding: 4px 14px; line-height: 1.45; transition: color 0.2s; }
+.tocify .list-group-item:hover { background: transparent; color: var(--encre); }
+.tocify .list-group-item.active, .tocify .list-group-item.active:hover, .tocify .list-group-item.active:focus { background: transparent; color: var(--encre); font-weight: 600; box-shadow: inset 2px 0 0 var(--encre); }
+.tocify-subheader .list-group-item { padding-left: 26px; }
 
 /* Tableau interactif des cas (annexe A) */
-table.dataTable { font-size: .82em; table-layout: fixed; width: 100% !important; }
-table.dataTable td { vertical-align: top; }
-table.dataTable td, table.dataTable th { word-wrap: break-word; overflow-wrap: anywhere; }
-table.dataTable thead th { font-size: .85em; }
-table.dataTable .indices { color: var(--gris); font-size: .92em; }
-.dataTables_wrapper .dataTables_filter input { border: 1px solid var(--ligne); }
+table.dataTable { font-size: 0.76em; width: 100% !important; }
+table.dataTable td { vertical-align: top; overflow-wrap: break-word; }
+table.dataTable tbody tr, table.dataTable.display tbody tr.odd, table.dataTable.display tbody tr.even { background: transparent; }
+table.dataTable.hover tbody tr:hover, table.dataTable.hover tbody tr.odd:hover, table.dataTable.hover tbody tr.even:hover { background: var(--fond-doux); }
+table.dataTable thead th, table.dataTable thead td { border-bottom: 1px solid var(--encre); }
+table.dataTable.no-footer { border-bottom: 1.5px solid var(--encre); }
+.dataTables_wrapper { font-family: var(--sans); font-size: 0.9em; }
+.dataTables_wrapper input, table.dataTable thead input { border: 1px solid var(--filet); border-radius: 2px; background: var(--papier); }
+table.dataTable thead input { box-sizing: border-box; max-width: 100%; min-width: 0; }
+/* Filtres de colonne : sans la grande marge de droite de Bootstrap, les colonnes de texte peuvent s'élargir */
+table.dataTable thead .has-feedback input.form-control { padding: 2px 4px; height: auto; }
+table.dataTable thead tr:nth-child(2) td { padding: 4px 6px; }
+/* Annexe A : la date sur une ligne, plus de place pour la description */
+#annexe-a table.dataTable tbody td:nth-child(2) { white-space: nowrap; }
+#annexe-a table.dataTable tbody td:nth-child(6) { min-width: 15em; }
+table.dataTable thead .form-control-feedback { display: none; }
+.dataTables_wrapper .dataTables_filter label { font-weight: 400; color: var(--gris); }
+.dataTables_wrapper .dataTables_filter input { padding: 3px 6px; }
+div.dt-buttons { margin-bottom: 0.6em; }
+div.dt-buttons .dt-button { border: 1px solid var(--filet); background: transparent; border-radius: 2px; font-size: 0.8em; padding: 3px 11px; margin-right: 4px; }
+div.dt-buttons .dt-button:hover:not(.disabled) { background: var(--fond-doux); border-color: var(--filet); }
+
+/* Grand écran : une colonne de texte, une marge pour les notes ;
+   les figures, les tableaux et le code prennent toute la largeur */
+@media (min-width: 1200px) {
+  body .row > .toc-content { padding-right: calc(var(--marge) + 20px); }
+  #header { margin-right: calc(-1 * var(--marge)); }
+  .outils-etape { float: right; clear: right; width: calc(var(--marge) - 40px); margin: 0.25em calc(-1 * var(--marge)) 1em 0; border-bottom: none; }
+  .figure, .html-widget, pre, div.sourceCode, .table, .datatables, .tabset > .tab-content { clear: right; }
+  .figure, div.sourceCode, pre:not(.sourceCode) { margin-right: calc(-1 * var(--marge)); }
+  .html-widget, .datatables { width: calc(100% + var(--marge)) !important; }
+  .table { width: calc(100% + var(--marge)) !important; max-width: none; }
+}
+
+/* Moyen et petit écran */
+@media (max-width: 767px) {
+  body { font-size: var(--taille, 17px); padding-top: 44px; }
+  #header .title { font-size: 2.1em; }
+  .section > table, .table { display: block; overflow-x: auto; }
+  .cadres { grid-template-columns: 1fr; }
+  .dataTables_wrapper { overflow-x: auto; }
+  .cadres > div, .cadres > div + div { padding: 0.9em 0; border-left: none; }
+  .cadres > div + div { border-top: 1px solid var(--filet); }
+}
+@media (max-width: 600px) {
+  .cycle { grid-template-columns: minmax(0, 1fr) 8px 7.5em 2.4em; column-gap: 0.5em; }
+  .cycle .contribution { margin-left: -0.5em; }
+  .cycle .outils { display: none; }
+}
+
+/* ---------- Outils pour le lecteur ---------- */
+
+/* Barre en haut à droite : code, langue, taille, mode sombre, mode lecture */
+#barre { position: fixed; top: 14px; right: 18px; z-index: 1600; display: flex; align-items: center; gap: 2px; padding: 3px; background: var(--papier); border: 1px solid var(--filet); font-family: var(--sans); }
+#barre > button, #barre > a, #barre .btn-group > .btn { height: 30px; min-width: 30px; padding: 0 9px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: 1px solid transparent; border-radius: 0; background: transparent; color: var(--encre); font-family: var(--sans); font-size: 12.5px; font-weight: 600; line-height: 1; text-decoration: none; box-shadow: none; }
+#barre > button:hover, #barre > a:hover, #barre .btn-group > .btn:hover, #barre .btn-group.open > .btn { background: var(--fond-doux); color: var(--encre); }
+#barre > button[aria-pressed="true"] { background: var(--encre); color: var(--papier); }
+#barre #langue { border-color: var(--encre); margin: 0 2px; }
+#barre #langue:hover { background: var(--encre); color: var(--papier); }
+#barre .sep { width: 1px; height: 18px; background: var(--filet); margin: 0 3px; }
+#barre .caret { margin-left: 2px; }
+#barre .dropdown-menu { font-family: var(--sans); font-size: 13px; border-radius: 0; border-color: var(--filet); background: var(--papier); box-shadow: 0 6px 18px rgba(20, 32, 58, 0.08); margin-top: 6px; }
+#barre .dropdown-menu > li > a { color: var(--texte); text-decoration: none; padding: 5px 16px; }
+#barre .dropdown-menu > li > a:hover { background: var(--fond-doux); color: var(--encre); }
+@media (max-width: 991px) { #barre { position: absolute; } }
+@media (max-width: 767px) { #barre { top: 6px; right: 8px; } }
+
+/* Barre de progression et retour en haut */
+#progression { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--encre); z-index: 2000; }
+#haut { position: fixed; right: 18px; bottom: 18px; width: 38px; height: 38px; border: 1px solid var(--filet); border-radius: 0; background: var(--papier); color: var(--encre); font-family: var(--sans); font-size: 17px; line-height: 1; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 1500; }
+#haut.visible { opacity: 1; pointer-events: auto; }
+#haut:hover { background: var(--fond-doux); }
+
+/* Lien vers une section, visible au survol du titre */
+.ancre { font-family: var(--sans); font-weight: 400; font-size: 0.7em; color: var(--gris); text-decoration: none; margin-left: 0.3em; opacity: 0; transition: opacity 0.2s; }
+h1:hover .ancre, h2:hover .ancre, .ancre:focus { opacity: 1; text-decoration: none; }
+
+/* Encadré d'information (i), dans la marge à droite du paragraphe sur grand écran */
+.info { font-family: var(--sans); font-size: 0.74em; line-height: 1.5; color: var(--texte); margin: 0 0 1.6em; padding: 0.75em 0.9em; background: var(--fond-doux); border-left: 3px solid var(--encre); }
+.info p { margin: 0; }
+.info .info-titre { display: flex; align-items: center; gap: 0.55em; margin-bottom: 0.5em; font-weight: 700; color: var(--encre); }
+.info .info-titre::before { content: "i"; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.5em; height: 1.5em; border-radius: 50%; border: 1.5px solid var(--encre); font-family: var(--serif); font-style: italic; font-weight: 700; }
+@media (min-width: 1200px) { .info { float: right; clear: right; width: calc(var(--marge) - 40px); margin: 0.25em calc(-1 * var(--marge)) 1em 0; } }
+
+/* Mode d'emploi de la frise interactive, juste au-dessus de la figure */
+.mode-emploi { margin: 1.6em 0 0.8em; padding: 0.6em 0.9em; border-left: 3px solid var(--encre); background: var(--fond-doux); }
+.mode-emploi p { margin: 0; font-family: var(--sans); font-size: 0.82em; line-height: 1.5; color: var(--texte); }
+.mode-emploi strong { color: var(--encre); }
+
+/* Figures agrandies au clic */
+.agrandissable { cursor: zoom-in; }
+#loupe { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(251, 250, 246, 0.97); z-index: 3000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3vh 3vw; cursor: zoom-out; }
+#loupe[hidden] { display: none; }
+#loupe img { max-width: 94vw; max-height: 85vh; }
+#loupe p { font-family: var(--sans); color: var(--gris); font-size: 0.85em; margin-top: 1em; max-width: 900px; text-align: center; }
+
+/* Mode lecture : sans le sommaire */
+html.lecture .col-xs-12.col-sm-4.col-md-3 { display: none; }
+html.lecture .toc-content { width: 100%; max-width: 760px; float: none; margin: 0 auto; }
+@media (min-width: 1200px) { html.lecture .toc-content { max-width: calc(720px + var(--marge)); } }
+
+/* Aperçu d'une référence ou d'une note au survol */
+#apercu { position: fixed; left: 0; top: 0; z-index: 1700; max-width: 420px; padding: 10px 14px; background: var(--papier); color: var(--texte); border: 1px solid var(--filet); border-top: 2px solid var(--encre); box-shadow: 0 8px 24px rgba(20, 32, 58, 0.1); font-size: 0.84em; line-height: 1.5; }
+#apercu[hidden] { display: none; }
+#apercu p { margin: 0; }
+#apercu a { word-break: break-all; }
+
+/* Reprendre la lecture */
+#reprise { position: fixed; left: 18px; bottom: 18px; max-width: calc(100vw - 36px); display: flex; align-items: center; gap: 12px; padding: 9px 10px 9px 14px; background: var(--papier); border: 1px solid var(--filet); border-left: 2px solid var(--encre); font-family: var(--sans); font-size: 13.5px; line-height: 1.4; z-index: 1600; opacity: 0; transform: translateY(8px); transition: opacity 0.25s, transform 0.25s; }
+#reprise.visible { opacity: 1; transform: none; }
+#reprise span { max-width: 380px; }
+#reprise .reprise-oui { border: 1px solid var(--encre); background: var(--encre); color: var(--papier); border-radius: 0; padding: 4px 10px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+#reprise .reprise-non { border: none; background: transparent; font-size: 20px; line-height: 1; color: var(--gris); padding: 0 4px; }
+@media (max-width: 700px) { #reprise { bottom: 66px; left: 10px; max-width: calc(100vw - 20px); } }
+
+/* Message temporaire (lien copié) */
+#notification { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 10px); background: var(--encre); color: var(--papier); padding: 7px 14px; font-family: var(--sans); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 3000; }
+#notification.visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* Un peu d'air au-dessus d'un titre ou d'une référence atteints par un lien */
+.section, .csl-entry, .footnotes li { scroll-margin-top: 28px; }
+
+/* Titre de la section atteinte, brièvement souligné */
+@keyframes eclair { 0%, 40% { background-color: rgba(217, 190, 130, 0.35); } 100% { background-color: transparent; } }
+.eclair { animation: eclair 2.2s ease-out; }
+
+/* ---------- Impression et version PDF ---------- */
+@media print {
+  .col-xs-12.col-sm-4.col-md-3, .tocify, .code-folding-btn, .btn-group, .btn, #barre, #progression, #haut, #loupe, .ancre,
+  .infos-lecture, .nav-tabs, div.dt-buttons, .dataTables_filter, .dataTables_paginate, .dataTables_info, .pied,
+  #apercu, #reprise, #notification { display: none !important; }
+  body { background: #fff; font-size: 10.5pt; padding: 0; }
+  .toc-content { width: 100% !important; margin: 0 !important; padding: 0 !important; }
+  #header, .figure, pre, div.sourceCode { margin-right: 0 !important; }
+  .html-widget, .datatables, .table { width: 100% !important; }
+  .outils-etape, .info { float: none !important; width: auto !important; margin: 0 0 1em !important; }
+  a { text-decoration: none; }
+  .figure, img, pre, tr, .cadres, .question, .outils-etape { page-break-inside: avoid; }
+  h1, h2, h3, .etape-repere { page-break-after: avoid; }
+}
+
+/* ---------- Mode sombre (à l'écran seulement) ---------- */
+@media screen {
+  html.sombre {
+    color-scheme: dark;
+    --papier: #16181d; --encre: #eeebe4; --texte: #dcd8cf; --gris: #a29c90; --filet: #3a3d44; --fond-doux: #22252b;
+  }
+  html.sombre #header .subtitle { color: #c3bfb6; }
+  html.sombre a { text-decoration-color: rgba(238, 235, 228, 0.35); }
+  html.sombre .citation a, html.sombre a.footnote-ref { border-bottom-color: rgba(238, 235, 228, 0.4); }
+  html.sombre .table > tbody > tr + tr > td { border-top-color: #2a2d33; }
+  html.sombre .figure img, html.sombre #loupe img { background: #fbfaf6; padding: 6px; }
+  html.sombre .html-widget.plotly { background: #fbfaf6; }
+  html.sombre pre { background: #f1eee6; border-left-color: #a29c90; color: #22252d; }
+  html.sombre pre code { color: #22252d; }
+  html.sombre #loupe { background: rgba(22, 24, 29, 0.97); }
+  html.sombre ::selection { background: #4a4434; }
+  html.sombre .dropdown-menu { background: var(--papier); }
+  html.sombre table.dataTable tbody td, html.sombre table.dataTable thead th { color: var(--texte); }
+  html.sombre .dataTables_wrapper .dataTables_info, html.sombre .dataTables_wrapper .dataTables_paginate .paginate_button,
+  html.sombre .dataTables_wrapper .dataTables_filter, html.sombre .dataTables_wrapper .dataTables_filter label { color: var(--gris) !important; }
+  html.sombre .dataTables_wrapper input, html.sombre table.dataTable thead input, html.sombre .form-control { color: var(--texte); background: var(--fond-doux); border-color: var(--filet); }
+  html.sombre div.dt-buttons .dt-button { color: var(--texte); }
+  html.sombre hr { border-top-color: var(--filet); }
+}

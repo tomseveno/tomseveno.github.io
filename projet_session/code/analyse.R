@@ -1,477 +1,355 @@
-# =============================================================================
-# Calcul ou imitation ? L'appropriation de l'IA générative par les organisations
-# terroristes et les acteurs isolés (2022-2026)
-# Projet de session POL-6078 — Tom Séveno — décembre 2026
+# Projet de session POL-6078 : Calcul ou imitation ?
+# L'appropriation de l'IA générative par les organisations terroristes
+# et les acteurs isolés (2022-2026)
 #
-# Script d'analyse et de visualisation. Chaque bloc « ## ---- nom » est appelé
-# par projet.Rmd au moyen de knitr::read_chunk(). Le script peut aussi être
-# exécuté seul depuis le dossier projet_session : Rscript code/analyse.R
-# Il lit les fichiers du dossier data/ et enregistre les figures dans images/,
-# numérotées comme sur la page.
-# =============================================================================
+# Ce script fait toute l'analyse : il lit les données, crée les variables, fait les
+# tableaux croisés et les tests, puis prépare les figures et les chiffres cités dans le texte.
+# Les pages projet.Rmd (français) et projet_en.Rmd (anglais) le lancent avec source().
+# Pour le lancer seul : ouvrir le dossier projet_session dans Positron,
+# puis exécuter le script ligne par ligne.
 
-## ---- paquets
-library(readr)
-library(dplyr)
-library(tidyr)
-library(stringr)
-library(forcats)
-library(ggplot2)
-library(scales)
-library(plotly)
-library(DT)
+library(readr)     # lire les fichiers CSV
+library(dplyr)     # préparer les données
+library(tidyr)     # pivot_longer(), pour les figures à deux séries
+library(stringr)   # couper le texte qui s'affiche au survol de la frise
+library(ggplot2)   # figures
+library(plotly)    # frise interactive de la figure 2
+library(DT)        # tableau interactif de l'annexe A
 
-## ---- theme
-# Palette reprise du site personnel (tomseveno.github.io), complétée de quelques
-# couleurs pour que les catégories restent distinctes, y compris pour les daltoniens
-encre  <- "#14203A"
-rose   <- "#A8235A"
-rose_c <- "#EC6E9F"
-bleu   <- "#4F72B0"
-gris   <- "#535D6E"
-gris_c <- "#A3A9A2"
-ligne  <- "#CDD2CA"
-sable  <- "#D9BE82"
+# Langue des figures et des tableaux : le français, sauf si la page anglaise a choisi l'anglais
+if (!exists("langue")) langue <- "fr"
+# tr() renvoie le texte français ou le texte anglais, selon la langue de la page
+tr <- function(fr, en) if (langue == "fr") fr else en
 
-# Deux couleurs portent tout le propos : le rose pour le calcul et la préparation
-# d'attaque, le bleu pour l'imitation et la propagande
-couleurs_usage <- c("Préparer une attaque (explosifs, cible, plan)" = rose,
-                    "Faire de la propagande" = bleu,
-                    "Autre (recrutement, manifeste)" = gris_c)
-couleurs_outil <- c("Assistant conversationnel (ChatGPT, Claude, Grok)" = rose,
-                    "Générateur d'images, de voix ou de vidéos" = bleu,
-                    "Autre ou non précisé (traduction, formation)" = gris_c)
-couleurs_canal <- c("Connu par ses conversations avec l'IA (enquête, entreprise d'IA)" = encre,
-                    "Connu par ses contenus publiés (veille de chercheurs, presse)" = sable)
+# Même thème pour toutes les figures, avec le fond couleur papier de la page
+theme_set(theme_minimal(base_size = 13) +
+            theme(legend.position = "top",
+                  plot.title = element_text(face = "bold"),   # titre en gras
+                  plot.title.position = "plot",               # titre aligné sur le bord gauche
+                  plot.background = element_rect(fill = "#fbfaf6", colour = NA),
+                  panel.background = element_rect(fill = "#fbfaf6", colour = NA)))
 
-theme_projet <- function(base_size = 12) {
-  theme_minimal(base_size = base_size) +
-    theme(
-      plot.title = element_text(face = "bold", colour = encre, size = rel(1.15)),
-      plot.subtitle = element_text(colour = gris, margin = margin(b = 8)),
-      plot.caption = element_text(colour = gris, size = rel(0.75), hjust = 0),
-      plot.title.position = "plot",
-      plot.caption.position = "plot",
-      axis.title = element_text(colour = gris),
-      axis.text = element_text(colour = encre),
-      panel.grid.minor = element_blank(),
-      panel.grid.major = element_line(colour = ligne, linewidth = 0.3),
-      legend.position = "top",
-      legend.justification = "left",
-      legend.title = element_text(colour = gris),
-      strip.text = element_text(face = "bold", colour = encre),
-      plot.background = element_rect(fill = "white", colour = NA)
-    )
-}
-
-# Thème commun aux graphiques sans axes (carrés et papillons)
-theme_epure <- function() {
-  theme_void(base_size = 12) +
-    theme(plot.title = element_text(face = "bold", colour = encre, size = rel(1.2)),
-          plot.subtitle = element_text(colour = gris, margin = margin(t = 3, b = 10)),
-          plot.caption = element_text(colour = gris, size = rel(0.8), hjust = 0, margin = margin(t = 12)),
-          plot.title.position = "plot",
-          plot.caption.position = "plot",
-          legend.position = "top",
-          legend.justification = "left",
-          legend.text = element_text(colour = encre, size = rel(0.9)),
-          legend.key.size = unit(0.95, "lines"),
-          legend.margin = margin(b = 4),
-          plot.margin = margin(12, 14, 10, 14),
-          plot.background = element_rect(fill = "white", colour = NA))
-}
-
-# Graphique en carrés : chaque carré est un cas documenté
-#   d        : une ligne par cas, avec `rangee` (facteur, de haut en bas)
-#              et `categorie` (facteur, de gauche à droite)
-#   couleurs : couleur de chaque catégorie
-#   compte   : texte écrit au bout de chaque rangée (vecteur nommé par rangée)
-carres <- function(d, couleurs, compte, titre, sous_titre, note = NULL, marge_droite = 9) {
-  h <- 0.42                                   # demi-côté d'un carré
-  rangees <- levels(droplevels(d$rangee))
-  y_rangee <- setNames(-2.4 * (seq_along(rangees) - 1), rangees)
-  pos <- d |>
-    arrange(rangee, categorie) |>
-    group_by(rangee) |>
-    mutate(x = row_number()) |>
-    ungroup() |>
-    mutate(y = unname(y_rangee[as.character(rangee)]))
-  rangs <- pos |>
-    count(rangee) |>
-    mutate(y = unname(y_rangee[as.character(rangee)]),
-           texte = unname(compte[as.character(rangee)]))
-  ggplot() +
-    geom_tile(data = pos, aes(x = x, y = y, fill = categorie), width = 2 * h, height = 2 * h) +
-    geom_text(data = rangs, aes(x = 1 - h, y = y + 0.98, label = rangee),
-              hjust = 0, size = 4, colour = encre, fontface = "bold") +
-    geom_text(data = rangs, aes(x = n + 0.75, y = y, label = texte),
-              hjust = 0, size = 4.3, colour = encre, fontface = "bold") +
-    scale_fill_manual(values = couleurs, name = NULL) +
-    guides(fill = guide_legend(ncol = 1)) +
-    scale_x_continuous(limits = c(1 - h - 0.2, max(rangs$n) + marge_droite), expand = c(0, 0)) +
-    scale_y_continuous(limits = c(min(y_rangee) - h - 0.15, 1.55), expand = c(0, 0)) +
-    coord_equal(clip = "off") +
-    labs(title = titre, subtitle = sous_titre, caption = note) +
-    theme_epure()
-}
-
-# Graphique « papillon » : pour chaque type d'acteur, une part vers la gauche (rose)
-# et une part vers la droite (bleu), pour voir d'un coup d'œil de quel côté il penche
-#   gauche, droite : conditions logiques évaluées sur chaque cas
-#   cotes          : noms des deux côtés, écrits au-dessus des barres
-papillon <- function(d, gauche, droite, cotes, titre, sous_titre, note = NULL) {
-  parts <- d |>
-    group_by(groupe3) |>
-    summarise(n = n(), k_g = sum({{ gauche }}), k_d = sum({{ droite }}), .groups = "drop") |>
-    mutate(y = rev(seq_along(groupe3)),        # premier groupe en haut
-           nom = paste0(groupe3, " (", n, " cas)"))
-  barres <- bind_rows(
-    parts |> transmute(y, cote = "gauche", part = k_g / n),
-    parts |> transmute(y, cote = "droite", part = k_d / n)) |>
-    mutate(xmin = if_else(cote == "gauche", -part, 0),
-           xmax = if_else(cote == "gauche", 0, part),
-           x_texte = if_else(cote == "gauche", -part - 0.025, part + 0.025),
-           ajustement = if_else(cote == "gauche", 1, 0),
-           etiquette = paste0(round(100 * part), " %"))
-  ggplot(barres) +
-    geom_rect(aes(xmin = xmin, xmax = xmax, ymin = y - 0.2, ymax = y + 0.2, fill = cote)) +
-    geom_segment(data = parts, aes(x = 0, xend = 0, y = y - 0.3, yend = y + 0.3),
-                 colour = encre, linewidth = 0.6) +
-    geom_text(aes(x = x_texte, y = y, label = etiquette, hjust = ajustement),
-              size = 5.4, fontface = "bold", colour = encre) +
-    geom_text(data = parts, aes(x = 0, y = y + 0.42, label = nom),
-              size = 4.1, colour = encre) +
-    annotate("text", x = -0.04, y = max(parts$y) + 0.95, label = paste("←", cotes[1]),
-             hjust = 1, size = 4.8, fontface = "bold", colour = encre) +
-    annotate("text", x = 0.04, y = max(parts$y) + 0.95, label = paste(cotes[2], "→"),
-             hjust = 0, size = 4.8, fontface = "bold", colour = encre) +
-    scale_fill_manual(values = c(gauche = rose, droite = bleu), guide = "none") +
-    scale_x_continuous(limits = c(-1.15, 1.15), expand = c(0, 0)) +
-    scale_y_continuous(limits = c(0.6, max(parts$y) + 1.2), expand = c(0, 0)) +
-    labs(title = titre, subtitle = sous_titre, caption = note) +
-    theme_epure()
-}
-
-# Ajoute l'effectif au nom de chaque rangée, par exemple « Organisations (10 cas) »
-avec_effectif <- function(f) {
-  n <- table(f)
-  fct_relabel(f, function(x) paste0(x, " (", as.vector(n[x]), " cas)"))
-}
-# Texte « k sur n » au bout de chaque rangée
-compter <- function(d, condition) {
-  r <- d |> group_by(rangee) |> summarise(k = sum({{ condition }}), n = n(), .groups = "drop")
-  setNames(paste0(r$k, " sur ", r$n), as.character(r$rangee))
-}
-
+# Les figures sont aussi enregistrées en PNG dans le dossier images
 dir.create("images", showWarnings = FALSE)
-enregistrer <- function(graphique, fichier, largeur = 9, hauteur = 5.2) {
-  ggsave(file.path("images", fichier), graphique, width = largeur, height = hauteur,
-         dpi = 200, bg = "white")
-}
 
-## ---- donnees
-cas <- read_csv("data/cas_ia_violence_politique.csv", show_col_types = FALSE) |>
+
+# 1. Données ---------------------------------------------------------------
+
+cas <- read_csv("data/cas_ia_violence_politique.csv", show_col_types = FALSE)
+n_cas <- nrow(cas)
+
+# Nombre de pays, sans les cas en ligne (« Royaume-Uni / Somalie » compte pour deux pays)
+pays <- cas$pays[cas$pays != "International (en ligne)"]
+n_pays <- length(unique(unlist(strsplit(pays, " / "))))
+
+# Noms des groupes d'acteurs et des usages, dans l'ordre des figures
+noms_groupes <- tr(c("Isolés et petites cellules", "Communautés en ligne",
+                     "Organisations armées"),
+                   c("Lone actors and small cells", "Online communities",
+                     "Armed organizations"))
+noms_usages <- tr(c("Préparer une attaque", "Faire de la propagande", "Autre"),
+                  c("Preparing an attack", "Producing propaganda", "Other"))
+
+# Nouvelles variables, créées à partir des colonnes codées
+cas <- cas |>
   mutate(
-    annee = as.integer(str_sub(date, 1, 4)),
-    date_jour = as.Date(paste0(date, "-15")),
+    # Période (la date est écrite « année-mois », par exemple 2025-01)
+    annee = as.numeric(substr(date, 1, 4)),
     periode = case_when(annee <= 2023 ~ "2022-2023",
                         annee == 2024 ~ "2024",
-                        TRUE ~ "2025-2026") |>
-      factor(levels = c("2022-2023", "2024", "2025-2026")),
-    periode_num = as.integer(periode),
-    type_acteur = factor(encastrement, levels = 1:4,
-                         labels = c("Acteur isolé", "Cellule autonome",
-                                    "Réseau de partisans", "Organisation")),
-    groupe = if_else(encastrement <= 2, "Isolés et cellules", "Réseaux et organisations") |>
-      factor(levels = c("Isolés et cellules", "Réseaux et organisations")),
-    mecanisme = factor(mecanisme, levels = c("calcul", "mixte", "imitation", "indetermine"),
-                       labels = c("Calcul", "Mixte", "Imitation", "Indéterminé")),
-    indice_imitation = mecanisme %in% c("Imitation", "Mixte"),
-    indice_calcul = mecanisme %in% c("Calcul", "Mixte"),
-    revelation = factor(revelation,
-                        levels = c("enquete", "signalement", "rapport_entreprise", "veille", "presse"),
-                        labels = c("Enquête policière ou judiciaire",
-                                   "Signalement d'une entreprise d'IA",
-                                   "Rapport d'une entreprise d'IA",
-                                   "Veille de chercheurs ou d'organismes",
-                                   "Presse seule ou allégation")),
-    operationnel = u_operationnel == 1,
-    # Versions simplifiées pour les graphiques
-    groupe3 = case_when(encastrement <= 2 ~ "Acteurs isolés et petites cellules",
-                        encastrement == 3 ~ "Réseaux de partisans en ligne",
-                        TRUE ~ "Organisations armées") |>
-      factor(levels = c("Acteurs isolés et petites cellules", "Réseaux de partisans en ligne",
-                        "Organisations armées")),
-    # un seul usage par cas : la préparation d'attaque d'abord, puis la propagande
-    usage_principal = case_when(operationnel ~ names(couleurs_usage)[1],
-                                u_propagande == 1 ~ names(couleurs_usage)[2],
-                                TRUE ~ names(couleurs_usage)[3]) |>
-      factor(levels = names(couleurs_usage)),
-    canal = if_else(as.integer(revelation) <= 3, names(couleurs_canal)[1], names(couleurs_canal)[2]) |>
-      factor(levels = names(couleurs_canal)),
-    # type d'outil : les assistants répondent à des questions, les générateurs fabriquent des contenus
-    type_outil = case_when(
-      outil_ia %in% c("ChatGPT", "Claude", "Grok", "ChatGPT, Gemini, Grok", "Qwen débridé",
-                      "Agent conversationnel non précisé", "Robot conversationnel non précisé",
-                      "Application d'IA conversationnelle") ~ names(couleurs_outil)[1],
-      outil_ia %in% c("Générateur d'images", "Générateurs d'images", "Clonage vocal",
-                      "Avatars et voix de synthèse", "Voix de synthèse et traduction",
-                      "Avatar généré par IA", "Vidéo générée par IA",
-                      "Vidéos et images générées par IA") ~ names(couleurs_outil)[2],
-      TRUE ~ names(couleurs_outil)[3]) |>
-      factor(levels = names(couleurs_outil))
+                        annee >= 2025 ~ "2025-2026"),
+    # Type d'acteur : encastrement va de 1 (acteur isolé) à 4 (organisation armée)
+    isole = encastrement <= 2,   # acteur isolé ou petite cellule
+    groupe = case_when(encastrement <= 2 ~ noms_groupes[1],
+                       encastrement == 3 ~ noms_groupes[2],
+                       encastrement == 4 ~ noms_groupes[3]),
+    groupe = factor(groupe, levels = noms_groupes),   # sinon, ordre alphabétique
+    # Usages (colonnes codées 0 ou 1)
+    attaque = u_operationnel == 1,
+    propagande = u_propagande == 1,
+    # Un seul usage par cas, pour la couleur des points de la figure 2
+    usage = case_when(attaque ~ noms_usages[1],
+                      propagande ~ noms_usages[2],
+                      TRUE ~ noms_usages[3]),
+    usage = factor(usage, levels = noms_usages),
+    # Mécanisme : un cas « mixte » montre des signes de calcul et des signes d'imitation
+    calcul = mecanisme %in% c("calcul", "mixte"),
+    imitation = mecanisme %in% c("imitation", "mixte"),
+    # L'usage est-il connu par les conversations de l'acteur avec l'IA ?
+    conversations = revelation %in% c("enquete", "signalement", "rapport_entreprise")
   )
 
-# Résumé utilisé dans le texte
-n_cas <- nrow(cas)
-n_pays <- n_distinct(cas$pays[!str_detect(cas$pays, "en ligne")])
+# Page anglaise : l'acteur, le pays, la description et les indices
+# viennent du fichier de traduction
+if (langue == "en") {
+  traduction <- read_csv("data/cas_traduction_en.csv", show_col_types = FALSE)
+  cas <- cas |>
+    select(-acteur, -pays, -description, -indices) |>
+    left_join(traduction, by = "id")
+}
 
-## ---- outils-litterature
+# Comptages notés pendant la recherche (tableaux 1 et 2, figure 1)
 outils <- read_csv("data/comparaison_outils.csv", show_col_types = FALSE)
 openalex <- read_csv("data/openalex_publications_par_annee.csv", show_col_types = FALSE)
+factiva <- read_csv("data/factiva_articles_par_annee.csv", show_col_types = FALSE)
+articles_an <- read_csv("data/articles_par_annee.csv", show_col_types = FALSE)
 
-fig_openalex <- ggplot(openalex, aes(x = factor(annee), y = publications)) +
-  geom_col(fill = encre, width = 0.62) +
-  geom_text(aes(label = publications), vjust = -0.4, colour = encre, fontface = "bold") +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
-  labs(title = "Une littérature scientifique qui double chaque année",
-       subtitle = "Publications indexées dans OpenAlex qui associent IA générative et terrorisme ou extrémisme",
-       x = NULL, y = "Publications",
-       caption = "Source : API OpenAlex, recherche dans le titre et le résumé, interrogée le 4 décembre 2026. 2026 : jusqu'au 30 novembre.") +
-  theme_projet()
-enregistrer(fig_openalex, "fig1_openalex.png", hauteur = 4.4)
 
-## ---- factiva
-factiva <- read_csv("data/factiva_articles_par_annee.csv", show_col_types = FALSE) |>
-  mutate(requete = factor(requete, levels = c("IA générative + terrorisme ou extrémisme",
-                                              "IA générative + organisations terroristes",
-                                              "IA générative + acteurs isolés et tueries")))
+# 2. Tableau des cas (annexe A) ---------------------------------------------
 
-fig_factiva <- ggplot(factiva, aes(x = annee, y = articles, colour = requete, linewidth = requete)) +
-  geom_line() +
-  geom_point(size = 2.6) +
-  geom_text(data = filter(factiva, annee == 2026),
-            aes(label = articles), hjust = -0.35, colour = encre, fontface = "bold", size = 4) +
-  annotate("text", x = 2025.55, y = 600, label = "De 18 à 585 articles\nen un an",
-           hjust = 1, vjust = 1, colour = encre, size = 4.2, fontface = "bold", lineheight = 0.95) +
-  scale_colour_manual(values = c(gris, gris_c, rose), name = NULL) +
-  scale_linewidth_manual(values = c(0.9, 0.9, 1.8), guide = "none") +
-  scale_x_continuous(breaks = 2023:2026, expand = expansion(add = c(0.15, 0.4))) +
-  scale_y_continuous(labels = label_number(big.mark = " ")) +
-  guides(colour = guide_legend(ncol = 1, override.aes = list(linewidth = c(0.9, 0.9, 1.8)))) +
-  labs(title = "En 2026, la presse bascule vers les acteurs isolés",
-       subtitle = "Articles de presse par année et par requête (titre et premier paragraphe, anglais et français)",
-       x = NULL, y = "Articles",
-       caption = "Source : Factiva, via la Bibliothèque de l'Université Laval. Requêtes exactes dans le texte ; doublons inclus ; 2026 : jusqu'au 30 novembre.") +
-  theme_projet()
-enregistrer(fig_factiva, "fig2_factiva.png", hauteur = 4.8)
-
-## ---- tableau-cas
-lien <- function(u, texte) if_else(!is.na(u) & str_detect(u, "^http"),
-                                   paste0('<a href="', u, '" target="_blank" rel="noopener">', texte, '</a>'),
-                                   if_else(is.na(u), "", u))
 tableau <- cas |>
   arrange(date) |>
-  mutate(Cas = paste0("<b>", id, "</b><br>", date),
-         Acteur = paste0(acteur, '<br><span class="indices">', pays, "</span>"),
-         Sources = str_c(lien(source_1, "source 1"),
-                         if_else(is.na(source_2), "", paste0("<br>", lien(source_2, "source 2")))),
-         Usages = str_c(if_else(u_propagande == 1, "propagande ", ""),
-                        if_else(u_recrutement == 1, "recrutement ", ""),
-                        if_else(u_operationnel == 1, "opérationnel ", ""),
-                        if_else(u_ideologique == 1, "idéologique ", "")) |> str_trim(),
-         Details = paste0(description, '<br><span class="indices"><b>Indices :</b> ', indices, "</span>"),
-         revelation_courte = recode(as.character(revelation),
-                                    "Enquête policière ou judiciaire" = "Enquête",
-                                    "Signalement d'une entreprise d'IA" = "Signalement IA",
-                                    "Rapport d'une entreprise d'IA" = "Rapport IA",
-                                    "Veille de chercheurs ou d'organismes" = "Veille",
-                                    "Presse seule ou allégation" = "Presse"),
-         across(c(type_acteur, mecanisme), as.character)) |>
-  select(Cas, Acteur, Type = type_acteur, Usages, `Mécanisme` = mecanisme,
-         `Révélation` = revelation_courte, `Description et indices` = Details, Liens = Sources)
+  mutate(
+    type = case_when(encastrement == 1 ~ tr("Acteur isolé", "Lone actor"),
+                     encastrement == 2 ~ tr("Cellule autonome", "Autonomous cell"),
+                     encastrement == 3 ~ tr("Communauté en ligne", "Online community"),
+                     encastrement == 4 ~ tr("Organisation armée", "Armed organization")),
+    mecanisme = case_when(mecanisme == "calcul" ~ tr("Calcul", "Calculation"),
+                          mecanisme == "imitation" ~ "Imitation",
+                          mecanisme == "mixte" ~ tr("Mixte", "Mixed"),
+                          mecanisme == "indetermine" ~ tr("Indéterminé", "Undetermined")),
+    # lien cliquable vers la première source quand c'est une adresse web (nouvel onglet)
+    source = ifelse(startsWith(source_1, "http"),
+                    paste0('<a href="', source_1, '" target="_blank">',
+                           tr("ouvrir la source", "open the source"), "</a>"),
+                    source_1)
+  ) |>
+  # le pays reste dans le fichier CSV, pour que le tableau tienne dans la page
+  select(id, date, acteur, type, mecanisme, description, indices, source)
 
-tableau_dt <- datatable(
-  tableau, escape = FALSE, rownames = FALSE, filter = "top", class = "compact hover",
-  width = "100%",
-  options = list(pageLength = 10, autoWidth = FALSE, dom = "ftip",
-                 language = list(search = "Rechercher :", lengthMenu = "Afficher _MENU_ cas",
-                                 info = "Cas _START_ à _END_ sur _TOTAL_", infoEmpty = "Aucun cas",
-                                 infoFiltered = "(filtrés parmi _MAX_)", zeroRecords = "Aucun cas ne correspond",
-                                 paginate = list(first = "Premier", last = "Dernier",
-                                                 `next` = "Suivant", previous = "Précédent")),
-                 columnDefs = list(list(width = "7%", targets = 0),
-                                   list(width = "15%", targets = 1),
-                                   list(width = "10%", targets = 2),
-                                   list(width = "12%", targets = c(3, 4)),
-                                   list(width = "9%", targets = 5),
-                                   list(width = "28%", targets = 6),
-                                   list(width = "7%", targets = 7)))
-)
+colonnes <- tr(c("Cas", "Date", "Acteur", "Type", "Mécanisme", "Description", "Indices",
+                 "Source"),
+               c("Case", "Date", "Actor", "Type", "Mechanism", "Description", "Clues",
+                 "Source"))
 
-## ---- frise
-# Légende courte pour la frise interactive (les libellés longs se chevauchent sous le graphique)
-# (espaces insécables en fin de libellé pour aérer la légende horizontale)
-noms_courts <- paste0(c("Préparer une attaque", "Faire de la propagande", "Autre"), "\u00a0\u00a0\u00a0")
-cas_frise <- cas |>
-  mutate(usage_court = factor(noms_courts[as.integer(usage_principal)], levels = noms_courts),
-         info = paste0("<b>", acteur, "</b> (", pays, ", ", date, ")<br>",
-                       str_wrap(description, 60) |> str_replace_all("\n", "<br>"),
-                       "<br><i>Mécanisme : ", mecanisme, "</i>"))
+# Textes du tableau en français (en anglais, DT les affiche déjà)
+textes_fr <- list(search = "Rechercher :", lengthMenu = "Afficher _MENU_ cas",
+                  info = "Cas _START_ à _END_ sur _TOTAL_", infoFiltered = "(sur _MAX_)",
+                  zeroRecords = "Aucun cas",
+                  paginate = list(previous = "Précédent", `next` = "Suivant"))
 
-fig_frise <- ggplot(cas_frise, aes(x = date_jour, y = fct_rev(groupe3), text = info)) +
-  geom_vline(xintercept = as.Date(c("2024-01-01", "2025-01-01")), colour = ligne) +
-  geom_point(aes(colour = usage_court, shape = usage_court), size = 3.4, alpha = 0.9, stroke = 1,
-             position = position_jitter(height = 0.18, width = 0, seed = 2026)) +
-  scale_colour_manual(values = setNames(unname(couleurs_usage), noms_courts), name = NULL) +
-  scale_shape_manual(values = setNames(c(16, 17, 15), noms_courts), name = NULL) +
-  scale_x_date(breaks = seq(as.Date("2023-07-01"), as.Date("2026-07-01"), by = "6 months"),
-               date_labels = "%m/%Y", limits = as.Date(c("2023-06-01", "2026-12-31"))) +
-  labs(title = "Quarante-neuf usages documentés de l'IA générative, de 2023 à 2026",
-       subtitle = "Chaque point est un cas ; survolez-le pour lire la description",
-       x = NULL, y = NULL) +
-  theme_projet()
-enregistrer(fig_frise + labs(subtitle = "Chaque point est un cas, placé selon la date de l'usage documenté"),
-            "fig3_frise.png", hauteur = 4.6)
+tableau_dt <- datatable(tableau, colnames = colonnes, rownames = FALSE,
+                        filter = "top",   # un filtre au-dessus de chaque colonne
+                        escape = FALSE,   # pour que les liens vers les sources fonctionnent
+                        options = list(pageLength = 10, language = tr(textes_fr, list())))
 
-frise_interactive <- ggplotly(fig_frise + labs(title = NULL, subtitle = NULL), tooltip = "text") |>
-  layout(margin = list(t = 10, l = 10, r = 10, b = 10),
-         legend = list(orientation = "h", x = 0, y = -0.12, title = list(text = ""), font = list(size = 11)),
-         hoverlabel = list(bgcolor = "white", font = list(size = 12)),
-         font = list(family = "Source Serif 4, Georgia, serif")) |>
-  config(displaylogo = FALSE, modeBarButtonsToRemove = c("lasso2d", "select2d")) |>
-  plotly_build()
-# Le polyfill « typedarray » ne sert qu'aux très vieux navigateurs et produit une erreur dans les récents
-frise_interactive$dependencies <- Filter(function(d) d$name != "typedarray", frise_interactive$dependencies)
 
-## ---- h1
-# Test de H1 : usage opérationnel selon le groupe (isolés et cellules contre réseaux et organisations)
-tab_h1 <- table(cas$groupe, cas$operationnel)
-test_h1 <- fisher.test(tab_h1)
-# Tendance selon les quatre niveaux d'encastrement (Cochran-Armitage)
-par_niveau <- cas |> group_by(type_acteur) |>
-  summarise(k = sum(operationnel), n = n(), .groups = "drop")
-tendance_h1 <- prop.trend.test(par_niveau$k, par_niveau$n, score = 1:4)
+# 3. Articles de presse (figure 1) et frise interactive (figure 2) ------------
 
-# Figure 3 : papillon des usages (préparer une attaque à gauche, propagande à droite)
-fig_usages <- papillon(
-  cas, operationnel, u_propagande == 1, c("Préparer une attaque", "Faire de la propagande"),
-  titre = "Les isolés préparent des attaques, les réseaux font de la propagande",
-  sous_titre = "Part des cas où l'IA sert à préparer une attaque ou à faire de la propagande",
-  note = paste("Réseaux de partisans : sympathisants qui diffusent des contenus en ligne sans recevoir d'ordres.",
-               "Organisations armées : le groupe lui-même ou une cellule qu'il dirige. Un cas peut avoir les deux usages.",
-               sep = "\n"))
-enregistrer(fig_usages, "fig4_usages.png", hauteur = 4.3)
+# Figure 1 : articles trouvés chaque année dans Factiva et dans Eureka, avec une requête
+# qui réunit les thèmes des requêtes Q1 à Q3 (journaux, magazines et fils de presse).
+# Les deux bases sont regroupées dans une seule barre par année : Factiva en bas, Eureka au-dessus.
+articles_fig <- articles_an |>
+  mutate(outil = factor(outil, levels = c("Factiva", "Eureka")),
+         annee = ifelse(annee == 2026, tr("2026\n(jusqu'au 30 nov.)", "2026\n(to Nov. 30)"),
+                        as.character(annee)))
 
-## ---- h2
-# Test de H2 : présence d'un signe d'imitation, réseaux de partisans contre isolés et cellules
-cas_h2 <- cas |> filter(encastrement != 4) |>
-  mutate(reseau = encastrement == 3)
-tab_h2 <- table(cas_h2$reseau, cas_h2$indice_imitation)
+# Une ligne par année, avec le nombre d'articles de chaque base,
+# pour placer les nombres sur la figure
+etiquettes <- articles_fig |>
+  pivot_wider(names_from = outil, values_from = articles)
+
+fig_articles <- ggplot(articles_fig, aes(x = annee, y = articles, fill = outil)) +
+  geom_col(position = position_stack(reverse = TRUE), width = 0.6) +   # Factiva en bas
+  # Factiva : le nombre en blanc, dans sa partie de la barre
+  geom_text(data = etiquettes, aes(x = annee, y = Factiva / 2, label = Factiva),
+            inherit.aes = FALSE, colour = "white") +
+  # Eureka : sa partie est trop mince pour y écrire, donc le nombre va à droite de la barre
+  geom_text(data = etiquettes, aes(x = annee, y = Factiva + Eureka / 2, label = Eureka),
+            inherit.aes = FALSE, hjust = 0, nudge_x = 0.33) +
+  scale_fill_manual(values = c("grey30", "grey65")) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +   # de la place pour les nombres
+  labs(title = tr("Articles de presse sur l'IA générative et la violence politique, par année",
+                  "Press articles on generative AI and political violence, by year"),
+       x = NULL, y = tr("Nombre d'articles", "Number of articles"), fill = NULL)
+
+# Figure 2 : frise interactive des cas
+# Ce qui s'affiche au survol d'un point : l'acteur, le pays, la date, la description du cas,
+# puis une invitation à cliquer, en gras et en bleu pour qu'on la remarque.
+# Le clic ouvre la première source du cas ; deux cas n'ont qu'un article Factiva
+# (sans adresse web publique) : le clic mène alors à l'annexe A.
+cas <- cas |>
+  mutate(lien = ifelse(startsWith(source_1, "http"), source_1, "#annexe-a"),
+         clic = ifelse(startsWith(lien, "http"),
+                       tr("Cliquez sur le point pour ouvrir la source",
+                          "Click the dot to open the source"),
+                       tr("Source sans lien public : cliquez pour voir l'annexe A",
+                          "Source without a public link: click to see appendix A")),
+         texte = paste0("<b>", acteur, "</b> (", pays, ", ", date, ")<br>",
+                        str_replace_all(str_wrap(description, 60), "\n", "<br>"),
+                        "<br><br><span style='color:#1f5fa8'><b>→ ", clic, "</b></span>"))
+
+# Chaque cas est un point, placé au milieu de son mois. Les points d'un même mois
+# sont un peu décalés au hasard (geom_jitter) ; set.seed() fixe ce hasard
+# pour que la figure soit toujours la même.
+set.seed(2026)
+fig_frise <- ggplot(cas, aes(x = as.Date(paste0(date, "-15")), y = groupe, colour = usage,
+                             text = texte, customdata = lien)) +
+  geom_jitter(width = 0, height = 0.15, size = 3) +
+  scale_colour_manual(values = c("firebrick", "steelblue", "grey60")) +
+  labs(title = tr(paste("Les", n_cas,
+                        "cas de la base, selon le type d'acteur et l'usage de l'IA"),
+                  paste("The", n_cas, "cases in the database, by actor type and use of AI")),
+       x = NULL, y = NULL, colour = NULL)
+
+# Version interactive pour la page : le texte s'affiche au survol, et un clic ouvre le lien
+frise_interactive <- ggplotly(fig_frise, tooltip = "text") |>
+  layout(title = list(y = 0.97),                       # titre tout en haut
+         legend = list(orientation = "h", y = 1.08),   # légende sous le titre
+         margin = list(t = 90),                        # place pour le titre et la légende
+         dragmode = FALSE,                             # pas de zoom quand on clique
+         hoverlabel = list(align = "left", bgcolor = "white",   # bulle blanche, plus lisible
+                           font = list(size = 13, color = "#22252d"))) |>
+  config(displayModeBar = FALSE)                       # sans la barre d'outils de plotly
+frise_interactive <- htmlwidgets::onRender(frise_interactive, "
+  function(el) {
+    // un clic sur un point ouvre la source du cas
+    el.on('plotly_click', function(d) {
+      var lien = d.points[0].customdata;
+      window.open(lien, lien.startsWith('http') ? '_blank' : '_self');
+    });
+  }")
+# plotly ajoute un vieux fichier (« typedarray ») qui affiche une erreur dans les navigateurs
+# récents ; la frise fonctionne sans lui, donc je le retire de la liste des fichiers de la figure
+frise_interactive$dependencies <- Filter(function(d) d$name != "typedarray",
+                                         frise_interactive$dependencies)
+
+
+# 4. Hypothèses (figures 3 à 5) --------------------------------------------
+
+# H1 : les isolés et les petites cellules préparent-ils plus souvent une attaque
+# que les autres acteurs ?
+tab_h1 <- table(cas$isole, cas$attaque)   # lignes : isolé ou non ; colonnes : attaque ou non
+test_h1 <- fisher.test(tab_h1)            # test exact de Fisher
+
+# Figure 3 : part des cas de préparation d'attaque et de propagande, par groupe
+# (la moyenne d'une variable vraie ou fausse donne la part des cas où elle est vraie)
+usages <- cas |>
+  group_by(groupe) |>
+  summarise(attaque = round(100 * mean(attaque)),
+            propagande = round(100 * mean(propagande))) |>
+  pivot_longer(c(attaque, propagande), names_to = "usage", values_to = "pourcentage")
+
+fig_usages <- ggplot(usages, aes(x = groupe, y = pourcentage, fill = usage)) +
+  geom_col(position = "dodge") +
+  geom_text(aes(label = paste0(pourcentage, tr(" %", "%"))),
+            position = position_dodge(width = 0.9), vjust = -0.5) +
+  scale_fill_manual(values = c("firebrick", "steelblue"), labels = noms_usages[1:2]) +
+  ylim(0, 100) +
+  labs(title = tr("Usages de l'IA selon le type d'acteur", "Uses of AI by actor type"),
+       x = NULL, y = tr("Part des cas (%)", "Share of cases (%)"), fill = NULL)
+
+# H2 : les communautés en ligne montrent-elles plus de signes d'imitation
+# que les isolés et les petites cellules ? (le test laisse de côté les organisations)
+sans_org <- filter(cas, encastrement != 4)
+tab_h2 <- table(sans_org$encastrement == 3, sans_org$imitation)
 test_h2 <- fisher.test(tab_h2)
-part_imitation <- cas |> group_by(type_acteur) |>
-  summarise(k = sum(indice_imitation), n = n(), .groups = "drop")
 
-# Figure 4 : papillon des mécanismes (calcul à gauche, imitation à droite)
-fig_mecanismes <- papillon(
-  cas, indice_calcul, indice_imitation, c("Calcul", "Imitation"),
-  titre = "Les isolés calculent, les réseaux imitent",
-  sous_titre = "Part des cas qui montrent des signes de calcul ou d'imitation",
-  note = paste("Calcul : l'IA comme outil, pour obtenir ce qui manque (savoir-faire, cible, moment, efficacité).",
-               "Imitation : l'IA parce que d'autres s'en servent (format repris, guide partagé, modèle cité). Un cas peut montrer les deux.",
-               sep = "\n"))
-enregistrer(fig_mecanismes, "fig5_calcul_imitation.png", hauteur = 4.3)
-
-## ---- h3
-par_periode <- cas |> group_by(periode) |>
-  summarise(k = sum(operationnel), n = n(), .groups = "drop") |>
-  mutate(part = k / n)
-tendance_h3 <- prop.trend.test(par_periode$k, par_periode$n, score = 1:3)
-
-# La hausse se retrouve-t-elle parmi les seuls réseaux et organisations ?
-par_periode_groupe <- cas |> group_by(groupe, periode) |>
-  summarise(k = sum(operationnel), n = n(), .groups = "drop") |>
-  mutate(part = k / n)
-org_seul <- filter(par_periode_groupe, groupe == "Réseaux et organisations")
-tendance_h3_org <- prop.trend.test(org_seul$k, org_seul$n, score = 1:3)
-
-modele_h3 <- glm(operationnel ~ periode_num + groupe, data = cas, family = binomial)
-rc_periode <- exp(coef(modele_h3)["periode_num"])
-p_periode <- summary(modele_h3)$coefficients["periode_num", "Pr(>|z|)"]
-
-# Figure 5 : un carré par cas, rangé selon la période
-d_periodes <- cas |> mutate(rangee = avec_effectif(periode), categorie = usage_principal)
-fig_periodes <- carres(
-  d_periodes, couleurs_usage, compter(d_periodes, operationnel),
-  titre = "Avec le temps, l'IA sert de plus en plus à préparer des attaques",
-  sous_titre = "Chaque carré est un cas, daté selon l'usage de l'IA. Le chiffre au bout de la rangée compte les carrés roses.",
-  note = "La période 2025-2026 s'arrête au 30 novembre 2026.")
-enregistrer(fig_periodes, "fig6_periodes.png", hauteur = 3.45)
-
-## ---- outils-ia
-# Prolongement exploratoire (non prévu par le protocole) : quel type d'outil d'IA ?
-outil_periode <- cas |> group_by(periode) |>
-  summarise(k = sum(as.integer(type_outil) == 1), n = n(), .groups = "drop")
-tendance_outil <- prop.trend.test(outil_periode$k, outil_periode$n, score = 1:3)
-# La hausse se retrouve-t-elle parmi les seuls réseaux et organisations ?
-outil_periode_org <- cas |> filter(encastrement >= 3) |> group_by(periode) |>
-  summarise(k = sum(as.integer(type_outil) == 1), n = n(), .groups = "drop")
-tendance_outil_org <- prop.trend.test(outil_periode_org$k, outil_periode_org$n, score = 1:3)
-# L'outil va-t-il de pair avec l'usage ? Assistants contre générateurs
-deux_outils <- cas |> filter(as.integer(type_outil) <= 2) |> droplevels()
-tab_outil <- table(deux_outils$type_outil, deux_outils$operationnel)
-test_outil <- fisher.test(tab_outil)
-
-# Figure 6 : part des assistants et des générateurs, période par période
-outil_part <- cas |>
-  count(periode, type_outil, .drop = FALSE) |>
-  group_by(periode) |>
-  mutate(total = sum(n), part = n / total) |>
+# Figure 4 : répartition des cas de chaque groupe selon le mécanisme
+# Chaque cas compte une seule fois (les cas « mixtes » ont leur propre couleur),
+# donc chaque barre fait 100 %. Les chiffres dans les barres sont des nombres de cas.
+noms_mecanismes <- tr(c("Calcul seul", "Les deux (mixte)", "Imitation seule", "Aucun signe"),
+                      c("Calculation only", "Both (mixed)", "Imitation only", "No sign"))
+mecanismes <- cas |>
+  count(groupe, mecanisme) |>                 # nombre de cas par groupe et par mécanisme
+  group_by(groupe) |>
+  mutate(part = 100 * n / sum(n)) |>          # part du groupe, sans arrondi : la barre fait 100 %
   ungroup() |>
-  filter(as.integer(type_outil) <= 2) |>
+  mutate(mecanisme = factor(mecanisme,        # ordre des couleurs, du bas vers le haut
+                            levels = c("calcul", "mixte", "imitation", "indetermine"),
+                            labels = noms_mecanismes))
+totaux <- count(cas, groupe)                  # nombre de cas par groupe, écrit sous les barres
+
+fig_mecanismes <- ggplot(mecanismes, aes(x = groupe, y = part, fill = mecanisme)) +
+  geom_col(position = position_stack(reverse = TRUE), width = 0.6) +
+  geom_text(aes(label = n), position = position_stack(vjust = 0.5, reverse = TRUE),
+            colour = "white") +
+  scale_fill_manual(values = c("firebrick", "orchid4", "steelblue", "grey45")) +
+  scale_x_discrete(labels = paste0(totaux$groupe, "\n(", totaux$n, tr(" cas)", " cases)"))) +
+  labs(title = tr("Signes de calcul et d'imitation selon le type d'acteur",
+                  "Signs of calculation and imitation by actor type"),
+       subtitle = tr("Chaque barre représente 100 % des cas du groupe ; les chiffres donnent le nombre de cas",
+                     "Each bar is 100% of the group's cases; the numbers give the number of cases"),
+       x = NULL, y = tr("Part des cas (%)", "Share of cases (%)"), fill = NULL)
+
+# H3 : la part des cas de préparation d'attaque augmente-t-elle avec le temps ?
+par_periode <- cas |>
   group_by(periode) |>
-  mutate(dessus = part == max(part)) |>      # l'étiquette du point le plus haut va au-dessus
-  ungroup() |>
-  mutate(periode_nom = factor(paste0(periode, "\n(", total, " cas)"),
-                              levels = unique(paste0(periode, "\n(", total, " cas)"))))
-noms_outils <- c("Assistants conversationnels\n(ChatGPT, Claude, Grok)", "Générateurs d'images,\nde voix ou de vidéos")
-fig_outils <- ggplot(outil_part, aes(x = periode_nom, y = part, colour = type_outil, group = type_outil)) +
-  geom_line(linewidth = 1.6) +
-  geom_point(aes(fill = type_outil), shape = 21, size = 4.5, colour = "white", stroke = 1.4) +
-  geom_text(data = filter(outil_part, dessus), aes(label = paste0(round(100 * part), "\u00a0%")),
-            nudge_y = 0.075, colour = encre, fontface = "bold", size = 4.4) +
-  geom_text(data = filter(outil_part, !dessus), aes(label = paste0(round(100 * part), "\u00a0%")),
-            nudge_y = -0.075, colour = encre, fontface = "bold", size = 4.4) +
-  geom_text(data = filter(outil_part, periode == "2025-2026"),
-            aes(label = noms_outils[as.integer(type_outil)]),
-            nudge_x = 0.13, hjust = 0, colour = encre, size = 3.9, lineheight = 0.95) +
-  scale_colour_manual(values = unname(couleurs_outil[1:2]), guide = "none") +
-  scale_fill_manual(values = unname(couleurs_outil[1:2]), guide = "none") +
-  scale_x_discrete(expand = expansion(add = c(0.35, 1.25))) +
-  scale_y_continuous(labels = percent, limits = c(-0.12, 0.85), breaks = seq(0, 0.75, 0.25)) +
-  labs(title = "Les assistants conversationnels remplacent les générateurs d'images",
-       subtitle = "Part des cas selon l'outil d'IA utilisé (les autres cas passent par la traduction, une formation ou un outil non précisé)",
-       x = NULL, y = NULL,
-       caption = "Analyse exploratoire, non prévue par le protocole.") +
-  theme_projet() +
-  theme(panel.grid.major.x = element_blank(), axis.text.x = element_text(size = rel(1)))
-enregistrer(fig_outils, "fig7_outils.png", hauteur = 4.6)
+  summarise(k = sum(attaque), n = n()) |>
+  mutate(pourcentage = round(100 * k / n))
 
-## ---- revelation
-# Canal qui a rendu l'usage public, selon le type d'acteur (utilisé dans la discussion des limites)
-tab_canal_type <- table(cas$type_acteur, cas$revelation)
+# Test : avant 2025 contre 2025-2026
+tab_h3 <- table(cas$annee >= 2025, cas$attaque)
+test_h3 <- fisher.test(tab_h3)
 
-## ---- execution-seule
-if (!interactive() && sys.nframe() == 0) {
-  cat("Cas :", n_cas, "\n")
-  print(tab_h1); print(test_h1)
-  print(par_niveau); print(tendance_h1)
-  print(tab_h2); print(test_h2); print(part_imitation)
-  print(par_periode); print(tendance_h3)
-  print(par_periode_groupe); print(tendance_h3_org)
-  print(summary(modele_h3)$coefficients)
-  print(outil_periode); print(tendance_outil); print(tendance_outil_org)
-  print(tab_outil); print(test_outil)
-  print(table(cas$groupe3, cas$canal))
-  print(tab_canal_type)
+# Figure 5 : part des cas de préparation d'attaque, période par période
+fig_periodes <- ggplot(par_periode, aes(x = periode, y = pourcentage)) +
+  geom_col(fill = "firebrick", width = 0.6) +
+  geom_text(aes(label = paste0(pourcentage, tr(" % (", "% ("), k,
+                               tr(" cas sur ", " of "), n, ")")),
+            vjust = -0.5) +
+  ylim(0, 100) +
+  labs(title = tr("Part des cas de préparation d'attaque, par période",
+                  "Share of attack-preparation cases, by period"),
+       x = NULL, y = tr("Part des cas (%)", "Share of cases (%)"))
+
+# Les cinq figures en PNG, dans le dossier images (un fichier par langue)
+ggsave(paste0("images/figure1_articles_", langue, ".png"), fig_articles, width = 9, height = 4.5)
+ggsave(paste0("images/figure2_frise_", langue, ".png"), fig_frise, width = 9, height = 4.5)
+ggsave(paste0("images/figure3_usages_", langue, ".png"), fig_usages, width = 9, height = 4.5)
+ggsave(paste0("images/figure4_mecanismes_", langue, ".png"), fig_mecanismes,
+       width = 9, height = 4.5)
+ggsave(paste0("images/figure5_periodes_", langue, ".png"), fig_periodes, width = 9, height = 4.5)
+
+
+# 5. Chiffres cités dans le texte ------------------------------------------
+# Les pages les affichent avec du code R placé dans le texte :
+# aucun chiffre tiré des données n'est tapé à la main.
+
+# Pourcentage arrondi : pc(17, 21) donne « 81 % » (avec une espace insécable en français)
+pc <- function(k, n) paste0(round(100 * k / n), tr(" %", "%"))
+
+# Valeur p arrondie à trois décimales (avec une virgule en français)
+fmt_p <- function(p) {
+  if (p < 0.001) return(tr("*p* < 0,001", "*p* < 0.001"))
+  paste0("*p* = ", formatC(p, format = "f", digits = 3, decimal.mark = tr(",", ".")))
 }
+
+# Date du premier et du dernier cas, en toutes lettres
+mois <- tr(c("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+             "septembre", "octobre", "novembre", "décembre"), month.name)
+en_lettres <- function(d) paste(mois[as.numeric(substr(d, 6, 7))], substr(d, 1, 4))
+premier <- en_lettres(min(cas$date))
+dernier <- en_lettres(max(cas$date))
+
+# Recherche : publications dans OpenAlex en 2023 et en 2026, articles par requête dans Factiva
+# et rapport entre Factiva et Eureka (tableau 2)
+pub_2023 <- openalex$publications[openalex$annee == 2023]
+pub_2026 <- openalex$publications[openalex$annee == 2026]
+articles_q <- factiva |> group_by(requete) |> summarise(articles = sum(articles))
+# nombre de fois où Factiva trouve plus d'articles qu'Eureka (tableau 2)
+ratio_factiva <- round(outils$resultats[outils$outil == "Factiva (Dow Jones)"] /
+                         outils$resultats[outils$outil == "Eureka (Cision)"])
+
+# Nombre de cas par type d'acteur : 1 isolés, 2 cellules, 3 communautés, 4 organisations
+eff <- table(cas$encastrement)
+
+# Hypothèses : nombres de cas par groupe
+k_iso <- sum(cas$attaque[cas$isole]);               n_iso <- sum(cas$isole)
+k_autres <- sum(cas$attaque[!cas$isole]);           n_autres <- sum(!cas$isole)
+n_com <- sum(cas$encastrement == 3)
+k_org <- sum(cas$attaque[cas$encastrement == 4]);   n_org <- sum(cas$encastrement == 4)
+im_iso <- sum(cas$imitation[cas$isole])
+im_com <- sum(cas$imitation[cas$encastrement == 3])
+
+# Limites : comment les cas sont devenus publics
+iso_conv <- sum(cas$conversations[cas$isole])               # isolés : par leurs conversations
+com_pub <- sum(!cas$conversations[cas$encastrement == 3])   # communautés : autrement
+conv_periode <- cas |> group_by(periode) |> summarise(k = sum(conversations), n = n())
+
+
+# 6. Résumé dans la console (quand on lance le script seul) ----------------
+
+print(tab_h1); print(test_h1$p.value)
+print(tab_h2); print(test_h2$p.value)
+print(tab_h3); print(test_h3$p.value)

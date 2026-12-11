@@ -1,4 +1,4 @@
-Requêtes exactes utilisées pour le projet (interrogations du 3 et du 4 décembre 2026)
+Requêtes exactes utilisées pour le projet (interrogations des 3, 4 et 9 décembre 2026)
 
 === Factiva (Dow Jones), via la Bibliothèque de l'Université Laval ===
 Réglages communs : période du 30/11/2022 au 30/11/2026 ; doublons : « Similaire » ; toutes les sources.
@@ -13,12 +13,25 @@ hlp=(ChatGPT or chatbot* or "generative AI" or "generative artificial intelligen
 Q3 — IA générative + acteurs isolés et tueries (635 articles)
 hlp=(ChatGPT or chatbot* or "generative AI" or "generative artificial intelligence" or "AI-generated" or "IA générative" or "intelligence artificielle générative") and hlp=("lone wolf" or "lone wolves" or "lone actor*" or "lone-actor*" or "lone attacker*" or "lone offender*" or "mass shooting*" or "mass shooter*" or "school shooting*" or "school shooter*" or "loup solitaire" or "loups solitaires" or tuerie*) and (la=en or la=fr)
 
-=== Eureka (Cision), via la Bibliothèque de l'Université Laval ===
-Mode expert, période du 30-11-2022 au 30-11-2026, onglet Presse (52 résultats)
-TIT_HEAD=(ChatGPT | chatbot* | "IA générative" | "intelligence artificielle générative" | "generative AI" | "AI-generated") & TIT_HEAD=(terroris* | djihadis* | jihadis* | extrémis* | extremis*)
+Premier essai de comparaison avec Eureka (non repris dans les tableaux) — la requête Q1 sans filtre de langue, interrogation du 9 décembre 2026 (837 articles, onglet Publications)
+hlp=(ChatGPT or chatbot* or "generative AI" or "generative artificial intelligence" or "AI-generated" or "IA générative" or "intelligence artificielle générative") and hlp=(terroris* or terrorist* or jihadis* or djihadis* or extremis* or extrémis*)
 
-=== OpenAlex (API) — 221 publications ===
+=== Eureka (Cision), via la Bibliothèque de l'Université Laval ===
+Mode expert, période du 30-11-2022 au 30-11-2026, onglet Presse, sans filtre de langue, interrogation du 9 décembre 2026 (1 864 résultats)
+La clé LEAD cherche dans le titre, le surtitre, le sous-titre et le début du texte : c'est l'équivalent du hlp de Factiva.
+LEAD=(ChatGPT | chatbot* | "generative AI" | "generative artificial intelligence" | "AI-generated" | "IA générative" | "intelligence artificielle générative") & LEAD=(terroris* | jihadis* | djihadis* | extremis* | extrémis*)
+Journaux + magazines + fils de presse (filtre « Type de média », requête relancée année par année) : 36 en 2023, 34 en 2024, 46 en 2025, 30 en 2026, soit 146 (comparable à l'onglet Publications de Factiva). Le reste vient surtout de la « presse web référencée » : aucun document avant 2025, 47 en 2025, 1 380 en 2026. Les chiffres du filtre « Type de média » diffèrent un peu du total affiché en haut de la liste.
+
+=== OpenAlex — 221 publications (adresse web de la recherche) ===
 https://api.openalex.org/works?filter=title_and_abstract.search:("generative AI" OR ChatGPT OR "large language model" OR chatbot) AND (terrorism OR terrorist OR extremism OR extremist),from_publication_date:2023-01-01,to_publication_date:2026-11-30&group_by=publication_year
 
-=== Semantic Scholar (API, recherche « bulk ») — 109 publications ===
+=== Semantic Scholar — 109 publications (adresse web de la recherche) ===
 https://api.semanticscholar.org/graph/v1/paper/search/bulk?query=("generative AI" | ChatGPT | "large language model" | chatbot) + (terrorism | terrorist | extremism | extremist)&year=2023-2026&fields=year
+
+=== Tableau 2 et figure 1 : une requête qui réunit les thèmes de Q1 à Q3, sans filtre de langue (interrogations du 9 décembre 2026) ===
+
+Factiva, onglet Publications (sans les sites web), doublons désactivés : 1 573 articles, soit 154 en 2023, 157 en 2024, 283 en 2025 et 979 en 2026 (graphique « Date » du volet de découverte ; aucun article en décembre 2022)
+hlp=(ChatGPT or chatbot* or "generative AI" or "generative artificial intelligence" or "AI-generated" or "IA générative" or "intelligence artificielle générative") and hlp=(terroris* or terrorist* or jihadis* or djihadis* or extremis* or extrémis* or "Islamic State" or ISIS or Daesh or "al-Qaeda" or "al-Qaida" or Hezbollah or Houthi* or "Boko Haram" or Shabaab or "État islamique" or "Al-Qaïda" or "terrorist group*" or "terrorist organi*" or "groupe terroriste*" or "organisation terroriste*" or "jihadist group*" or "groupe djihadiste*" or neo-Nazi* or néonazi* or "lone wolf" or "lone wolves" or "lone actor*" or "lone-actor*" or "lone attacker*" or "lone offender*" or "mass shooting*" or "mass shooter*" or "school shooting*" or "school shooter*" or "loup solitaire" or "loups solitaires" or tuerie*)
+
+Eureka, mode expert, onglet Presse, requête relancée année par année : journaux + magazines + fils de presse (filtre « Type de média ») = 38 en 2023, 38 en 2024, 49 en 2025 et 150 en 2026 ; aucun document en décembre 2022. Avec la presse web, le total est de 3 931 documents, dont 3 086 de presse web référencée en 2026.
+LEAD=(ChatGPT | chatbot* | "generative AI" | "generative artificial intelligence" | "AI-generated" | "IA générative" | "intelligence artificielle générative") & LEAD=(terroris* | jihadis* | djihadis* | extremis* | extrémis* | "Islamic State" | ISIS | Daesh | "al-Qaeda" | "al-Qaida" | Hezbollah | Houthi* | "Boko Haram" | Shabaab | "État islamique" | "Al-Qaïda" | "terrorist group*" | "terrorist organi*" | "groupe terroriste*" | "organisation terroriste*" | "jihadist group*" | "groupe djihadiste*" | neo-Nazi* | néonazi* | "lone wolf" | "lone wolves" | "lone actor*" | "lone-actor*" | "lone attacker*" | "lone offender*" | "mass shooting*" | "mass shooter*" | "school shooting*" | "school shooter*" | "loup solitaire" | "loups solitaires" | tuerie*)
